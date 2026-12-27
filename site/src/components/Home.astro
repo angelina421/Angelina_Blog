@@ -10,11 +10,12 @@ const en = locale === 'en';
 const posts = (await getCollection('posts')).filter((post) => !post.data.draft);
 const entries = (await getCollection('entries')).filter((entry) => entry.data.locale === locale && !entry.data.draft);
 const projects = entries.filter((entry) => entry.data.kind === 'project');
+const featured = projects.find((entry) => entry.data.translationKey === 'serialflow');
 const essays = entries.filter((entry) => entry.data.kind === 'essay');
 const url = (path: string) => getRelativeLocaleUrl(locale, path);
 const image = (name: string) => `${import.meta.env.BASE_URL.replace(/\/$/, '')}/images/${name}.jpg`;
 const title = en ? 'Angelina Blog · Knowledge, projects, and essays' : 'Angelina Blog · 知识、工程与随笔';
-const description = en ? 'A personal space for knowledge, experiments, and reflection.' : '一个记录知识、工程实践与思考的个人空间。';
+const description = en ? 'Explore Angelina’s Linux notes, interactive SerialFlow demo, and personal essays.' : '从 Linux 入门笔记到 SerialFlow 串口与网络调试，记录我的学习、工程实践与思考。';
 const sections = [
   {
     number: '01', label: 'ABOUT', path: 'about', heading: en ? 'About' : '关于', image: 'open-books',
@@ -33,9 +34,11 @@ const sections = [
   {
     number: '03', label: 'PROJECTS', path: 'projects', heading: en ? 'Projects' : '工程', image: 'stairs',
     alt: en ? 'Concrete stairway and curves' : '混凝土阶梯与曲线',
-    intro: en ? 'Small tools and experiments built to answer real questions.' : '从真实问题出发，做一些小工具、实验与系统。',
-    detail: projects.length ? en ? `${projects.length} projects` : `${projects.length} 个项目` : en ? 'Projects will appear here' : '项目会陆续记录在这里',
-    action: en ? 'View projects' : '查看工程',
+    cover: featured?.data.cover,
+    intro: featured?.data.description ?? (en ? 'Tools and experiments.' : '工具与实验。'),
+    detail: featured ? 'Windows · Tauri · Rust' : undefined,
+    target: featured ? 'projects/serialflow' : 'projects',
+    action: featured ? (en ? 'Explore SerialFlow' : '了解 SerialFlow') : (en ? 'View projects' : '查看工程'),
   },
   {
     number: '04', label: 'ESSAYS', path: 'essays', heading: en ? 'Essays' : '随笔', image: 'notebook',
@@ -63,9 +66,9 @@ const sections = [
     {sections.map((item) => <section class="section" aria-labelledby={`${item.path}-heading`}>
       <div class="section-head"><span class="section-index">{item.number} / {item.label}</span><h2 id={`${item.path}-heading`}>{item.heading}</h2></div>
       <div class="feature-row">
-        <a class="feature-image-link" href={url(item.path)} aria-label={item.action}><img class="feature-photo" src={image(item.image)} alt={item.alt} width="1400" height="933" loading="lazy" /></a>
-        <div class="feature-copy"><p>{item.intro}</p><span class="detail">{item.detail}</span></div>
-        <a class="feature-link" href={url(item.path)}>{item.action} ↗</a>
+        <a class="feature-image-link" href={url(item.target ?? item.path)} aria-label={item.action}><img class="feature-photo" src={item.cover?.src ?? image(item.image)} alt={item.cover ? '' : item.alt} width={item.cover?.width ?? 1400} height={item.cover?.height ?? 933} loading="lazy" /></a>
+        <div class="feature-copy"><p>{item.intro}</p>{item.detail && <span class="detail">{item.detail}</span>}</div>
+        <a class="feature-link" href={url(item.target ?? item.path)}>{item.action} ↗</a>
       </div>
     </section>)}
   </div>

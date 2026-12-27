@@ -1,12 +1,12 @@
 ---
 title: "About"
-description: "Notes, projects, and essays from Angelina."
+description: "Angelina’s Linux notes, SerialFlow project, and essays."
 ---
 
-Hi, I'm Angelina.
+Hi, I’m Angelina.
 
-This is a personal space for knowledge that grows over time. It has four parts: **about this blog**, **notes organized by series**, **projects** built through experimentation, and **essays** about ideas worth keeping.
+I write about problems I run into while building and debugging things. Suppose a sensor sends a temperature reading every 20 milliseconds. How can you tell if the signal repeats? Try the [SerialFlow oscilloscope demo](../projects/serialflow/) and see what happens as you change the frequency.
 
-The knowledge section starts with a five-part introduction to Linux: installation, Shell, working with Windows, the file system, and networking. The articles are in Chinese for now; English translations will be added gradually.
+My [Linux notes](../notes/) cover installation, shell commands, working with Windows, the file system, and networking. The notes are in Chinese, and the SerialFlow walkthrough is available in both Chinese and English.
 
-Start with the [Linux notes](../notes/).
+I also keep a space here for essays on learning and everyday life.

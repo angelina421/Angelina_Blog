@@ -1,67 +1,58 @@
 # Angelina Blog
 
-> 把好奇，写成自己的路。
+[阅读博客](https://angelina421.github.io/Angelina_Blog/) · [English](https://angelina421.github.io/Angelina_Blog/en/) · [Linux 入门](https://angelina421.github.io/Angelina_Blog/notes/) · [SerialFlow 演示](https://angelina421.github.io/Angelina_Blog/projects/serialflow/)
 
-这是我的个人 Blog，也是一本持续更新的公开笔记。我在这里整理学到的知识、动手做过的工程，以及偶尔值得写下来的想法。希望每篇内容都清楚、好读，过一段时间再回来，依然能帮我找到当时的思路。
+你好，我是 Angelina。我在这里整理 Linux 学习笔记，记录自己做的工程，也写下一些学习与生活中的想法。
 
-网站提供中文和英文界面，支持手机与电脑阅读。现有文章以中文为主，英文译文会逐篇补充。
+## SerialFlow
 
-## 这里有什么
+设备每隔 20 毫秒发来一行温度，怎么看出它是在缓慢升高，还是每秒波动一次？我做了一个 Windows 调试工具，把串口、TCP 和 UDP 收发、数据解析与实时绘图放在同一个窗口里。
 
-| 栏目 | 内容 |
-| --- | --- |
-| 关于 | 这个 Blog 的由来与我的写作方式 |
-| 知识 | 按系列整理的学习笔记，目前从 **Linux 入门** 开始 |
-| 工程 | 从实际问题出发做的小工具、实验和项目 |
-| 随笔 | 关于学习、创造和生活的零散思考 |
+[![SerialFlow 工作流与实时温度曲线](site/src/assets/serialflow/workflow.png)](https://angelina421.github.io/Angelina_Blog/projects/serialflow/)
 
-**Linux 入门**目前有五篇文章，按学习顺序阅读：Linux 系统安装 → Shell 常见命令 → Linux 与 Windows 交互 → Linux 文件系统 → Linux 网络配置。工程与随笔栏目已准备好，内容会逐步加入。
+在[交互演示](https://angelina421.github.io/Angelina_Blog/projects/serialflow/)里，把模拟信号从 1 Hz 切到 4 Hz，看看两秒内的波峰数量和周期怎样变化。整个演示在浏览器里运行，无需接入设备。
 
-## 网站
+[查看 SerialFlow 源码](https://github.com/angelina421/SerialFlow) · [下载 Windows 版](https://github.com/angelina421/SerialFlow/releases) · [English demo](https://angelina421.github.io/Angelina_Blog/en/projects/serialflow/)
 
-这个站点使用 Astro 构建，并在 [AstroSage](https://github.com/chintak/astro-sage) 的阅读主题基础上调整了首页、导航和双语入口。文章用 Markdown 编写，站点以静态文件发布，支持站内搜索、明暗主题和响应式布局。
+## Linux 入门
 
-项目的主要目录：
+[五篇中文笔记](https://angelina421.github.io/Angelina_Blog/notes/)按实际操作顺序编排，从安装 Linux、使用 Shell、与 Windows 交换文件，到理解文件系统和配置网络。网站导航和 SerialFlow 页面提供中英文版本。
 
-```text
-site/   页面、配置、文章和图片
-theme/  本项目使用的 AstroSage 主题源码
-```
+## 本地开发
 
-新增项目、随笔或英文译文的字段说明见 [内容目录说明](site/src/content/entries/_README.md)。更新 Linux 笔记时，请同步修改文章开头的 `modDatetime`，知识页的“最新”排序会使用这个日期。
-
-## 本地运行
-
-需要 Node.js 22.12 或更新版本。在仓库根目录执行：
+本站使用 Astro 和 [AstroSage](https://github.com/chintak/astro-sage)，支持明暗主题、响应式布局和 Pagefind 站内搜索。建议使用与发布环境一致的 Node.js 24，在仓库根目录运行以下命令。
 
 ```bash
 npm ci
 npm run dev
 ```
 
-构建与检查：
+| 位置 | 内容 |
+| --- | --- |
+| [site/src/content](site/src/content/) | Markdown 笔记、工程介绍与关于页面 |
+| [site/src/components](site/src/components/) | 首页、工程列表与 SerialFlow 交互演示 |
+| [site/sage.config.ts](site/sage.config.ts) | 站点信息、语言与主题配置 |
+| [theme](theme/) | 本地维护的 AstroSage 主题 |
 
-```bash
+新增项目、随笔或译文时可参考[内容目录说明](site/src/content/entries/_README.md)。更新笔记时同步修改 `modDatetime`，知识页按此日期排序。
+
+## 发布到 GitHub Pages
+
+推送到 `main` 后，[发布工作流](.github/workflows/pages.yml) 自动构建静态页面和搜索索引，检查站内链接与资源，再将 `site/dist/` 发布到 [angelina421.github.io/Angelina_Blog/](https://angelina421.github.io/Angelina_Blog/)。
+
+在 PowerShell 中可用以下命令复现项目子路径下的构建与检查。
+
+```powershell
+$env:BLOG_SITE_URL = "https://angelina421.github.io/"
+$env:BLOG_BASE_PATH = "/Angelina_Blog"
 npm run build
 npm run check
 ```
 
-生成的网站位于 `site/dist/`。
-
-## 发布到 GitHub Pages
-
-1. 将这个文件夹中的内容放在新仓库的**根目录**，使用 `main` 作为分支。
-2. 在仓库的 **Settings → Pages → Build and deployment → Source** 中选择 **GitHub Actions**。
-3. 推送后，仓库中的 [发布工作流](.github/workflows/pages.yml) 会构建、检查并发布网站。它会根据仓库名称自动处理 GitHub Pages 的网址路径。
-
-博客使用 GitHub Pages 提供的默认网址。普通项目仓库发布后的地址为 `https://用户名.github.io/仓库名/`。发布成功后，可以在仓库的 **Settings → Pages** 查看实际网址。博客页脚的 GitHub 链接会指向源码仓库。
-
 ## 图片与主题
+
+SerialFlow 图标和界面截图来自我的 [SerialFlow 工程](https://github.com/angelina421/SerialFlow)。
 
 首页摄影图片来自 Unsplash：[Amal K Raju](https://unsplash.com/photos/abstract-architectural-lines-with-light-and-shadow-qaO04vmpMd8)、[Ivona Rož](https://unsplash.com/photos/books-sit-open-on-a-desk-illuminated-by-light-qPQX5q6Su5w)、[Lazar Stankovic](https://unsplash.com/photos/laptop-screen-with-system-monitoring-terminal-d8o0hJ1NZ1c)、[Duc Nguyen](https://unsplash.com/photos/modern-concrete-entryway-with-stairs-leading-up-e8o4kG2aRkg) 和 [Priscilla Du Preez](https://unsplash.com/photos/a-cup-of-coffee-and-a-notebook-on-a-table-CeW--PHwpGc)。图片已放在项目中，页面不依赖外部图片链接。
 
 AstroSage 主题的原始 MIT 许可声明保留在 [LICENSE](LICENSE) 和 [theme/LICENSE](theme/LICENSE) 中。
-
----
-
-**English:** Angelina Blog is a personal space for notes, projects, and essays. The site has Chinese and English interfaces; article translations are being added gradually. The knowledge section currently begins with a five-part introduction to Linux.

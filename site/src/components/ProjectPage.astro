@@ -1,0 +1,57 @@
+---
+import { render, type CollectionEntry } from 'astro:content';
+import { getRelativeLocaleUrl } from 'astro:i18n';
+import BasePage from './BasePage.astro';
+import EntryArticle from './EntryArticle.astro';
+import SerialFlow from './SerialFlow.astro';
+interface Props { entry: CollectionEntry<'entries'> }
+const { entry } = Astro.props;
+const { title, description, locale, translationKey } = entry.data;
+const en = locale === 'en';
+const product = translationKey === 'serialflow';
+const rendered = product ? await render(entry) : null;
+const Content = rendered?.Content;
+---
+{Content ? (
+  <BasePage title={`${title} · Angelina Blog`} {description}>
+    <article data-pagefind-body>
+      <a class="back" href={getRelativeLocaleUrl(locale, 'projects')}>← {en ? 'Projects' : '工程'}</a>
+      <SerialFlow {entry} />
+      <div class="guide"><Content /></div>
+    </article>
+  </BasePage>
+) : <EntryArticle {entry} />}
+
+<script>
+  for (const img of document.querySelectorAll<HTMLImageElement>('.guide img')) {
+    if (img.closest('a')) continue;
+    const link = document.createElement('a');
+    link.href = img.src;
+    link.title = document.documentElement.lang.startsWith('en') ? 'View full size' : '查看大图';
+    const media = img.closest('picture') ?? img;
+    media.replaceWith(link);
+    link.append(media);
+  }
+</script>
+
+<style>
+  article { margin-top:clamp(-3rem,-3vw,-1rem); }
+  .back { display:inline-flex; align-items:center; min-height:44px; margin-bottom:1rem; color:var(--fg-muted); font-size:1rem; }
+  .back:hover { color:var(--accent); text-decoration:underline; }
+  article :global(a:focus-visible) { outline:3px solid var(--accent); outline-offset:4px; }
+  .guide :global(section) { display:grid; align-content:center; gap:1rem 5%; padding-block:clamp(2.5rem,5vw,4.5rem); border-bottom:1px solid var(--border); }
+  .guide :global(section:last-child) { max-width:42rem; margin:auto; border:0; padding-bottom:0; }
+  .guide :global(h2) { font-size:clamp(1.6rem,2.6vw,2.2rem); line-height:1.35; text-wrap:balance; margin:0; scroll-margin-top:5rem; }
+  .guide :global(p) { margin:0; font-size:1.04rem; line-height:1.9; text-wrap:pretty; }
+  .guide :global(code) { font: .88em var(--font-mono); color:var(--accent); overflow-wrap:anywhere; }
+  .guide :global(img) { width:100%; height:auto; border-radius:.5rem; border:1px solid var(--border); }
+  .guide :global(a) { cursor:zoom-in; display:block; border-radius:.5rem; }
+  .guide :global(a:hover) { outline:2px solid var(--accent); }
+  @media(min-width:900px) {
+    .guide :global(section:has(img)) { grid-template-columns: minmax(0, 42fr) minmax(0, 58fr); grid-template-rows:1fr auto 1fr; }
+    .guide :global(section:has(img) h2) { align-self:end; }
+    .guide :global(section p:has(img)) { grid-area:1 / 2 / 4 / 3; align-self:center; }
+    .guide :global(section:nth-child(even):has(img)) { grid-template-columns:minmax(0,58fr) minmax(0,42fr); }
+    .guide :global(section:nth-child(even) p:has(img)) { grid-column:1; }
+  }
+</style>

@@ -10,7 +10,8 @@ const sageCollections = defineSageCollections({
 
 const entries = defineCollection({
   loader: glob({ pattern: "**/[^_]*.{md,mdx}", base: "./src/content/entries" }),
-  schema: z.object({
+  schema: ({ image }) => z.object({
+    cover: image().optional(),
     locale: z.enum(["zh-CN", "en"]),
     kind: z.enum(["note", "project", "essay"]),
     title: z.string(),

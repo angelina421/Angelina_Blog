@@ -8,7 +8,7 @@ export default defineSageConfig({
     // Set this to the final domain before publishing for canonical links and RSS.
     url: process.env.BLOG_SITE_URL ?? "https://example.com/",
     title: "Angelina Blog",
-    description: "Angelina 的双语 Blog：Linux 入门、工程项目与随笔。",
+    description: "Angelina 的个人博客，收录 Linux 入门笔记、SerialFlow 串口与网络调试实践，以及学习与生活随笔。",
     author: "Angelina",
     lang: "zh-CN",
     timezone: "Asia/Shanghai",
