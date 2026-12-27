@@ -2,41 +2,41 @@
 locale: en
 kind: project
 title: SerialFlow
-description: Debug serial, TCP, and UDP connections with SerialFlow. Inspect messages, parse frames, and plot live signals in one window.
+description: A modern Windows interface for serial and network debugging with visual workflows, built-in plugins and reusable presets.
 translationKey: serialflow
 cover: ../../../../assets/serialflow/workflow-en.png
 ---
 
 <section>
 
-## Start with a simulated signal
+## A modern debugging workspace
 
-Open **Flow** and replace **Serial RX** with **Signal generator**. Connect its `Temp` output to **Extract parameters** and keep the existing connection to **Plot**.
+Keep serial, TCP and UDP connections open side by side. In the terminal, orange marks sent commands and cyan marks received data. Filter by direction or switch between text and HEX to inspect a frame.
 
-![Signal generator, parameter extraction, and plotting nodes above a live temperature trace](../../../../assets/serialflow/workflow-en.png)
+![The SerialFlow terminal showing temperature requests and replies](../../../../assets/serialflow/terminal-en.png)
 
-Run the flow and open **Plot 1**. The default signal swings between 20 and 30. Place the A/B cursors on consecutive peaks to check the period. They should be one second apart.
-
-</section>
-
-<section>
-
-## Switch to a device
-
-Check the exchange in the terminal first. Here a pair of virtual ports stands in for the hardware. VCOM1 sends `READ TEMP` in orange and receives the response from VCOM2 in cyan.
-
-![Temperature requests and replies in the serial terminal](../../../../assets/serialflow/terminal-en.png)
-
-With a real sensor, select its COM port and match its baud rate and framing. If it sends lines like `Temp=25.6`, switch the source back to **Serial RX** and select the connected port. The extraction and plotting nodes can stay as they are.
+In this example, VCOM1 sends `READ TEMP` and VCOM2 replies. The built-in virtual ports let you try both sides without hardware.
 
 </section>
 
 <section>
 
-## Two readings, three traces
+## Build a visual workflow
 
-For a frame like `Hot=30.5,Cold=21.5`, extract `hot` and `cold` and feed them into **Calculate**. The expression `delta = hot - cold` gives 9 for this frame. Plot all three values together to see which sensor is driving a widening gap.
+Drag **Signal generator**, **Extract parameters** and **Plot** onto the canvas. Connect the ports from left to right and run the flow to see a temperature trace.
 
-If the probes use separate ports, pair samples by frame number or timestamp before subtracting them so the readings represent the same instant.
+![A signal generator connected to parameter extraction and plotting](../../../../assets/serialflow/workflow-en.png)
+
+When your device sends `Temp=25.6`, replace the generator with **Serial RX**. Keep the other nodes and branch the same value to **Calculate** and **Plot**.
+
+</section>
+
+<section>
+
+## Extend your plugin library
+
+Eight built-in plugins handle receiving, sending, parsing, calculation, plotting, signal generation, frame building and manual commands. Share a configured node as a JSON preset. Presets use built-in functions and run no external scripts.
+
+Import the example below in **Flow**. Drag **mV → V** from the local library between an output named `ch1` and **Plot**. An input of 1500 mV becomes 1.5 V.
 
 </section>

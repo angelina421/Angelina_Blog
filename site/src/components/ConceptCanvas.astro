@@ -1,0 +1,165 @@
+---
+interface Props { en:boolean }
+const {en}=Astro.props;
+const layers=[
+  {id:'energy',title:'Energy',text:en?'Power keeps the servers running as each token is generated.':'模型每生成一个词，都需要电力维持服务器运转。'},
+  {id:'chips',title:'Chips',text:en?'GPUs run matrix operations to predict the next token.':'GPU 并行执行矩阵运算，算出下一个词的概率。'},
+  {id:'infra',title:'Infrastructure',text:en?'Networks link servers. Cooling carries heat away from the racks.':'网络把服务器连成集群，冷却系统带走机架产生的热量。'},
+  {id:'models',title:'Models',text:en?'A language model uses context to translate a sentence.':'语言模型根据上下文，一步步生成译文。'},
+  {id:'apps',title:'Applications',text:en?'Enter a sentence in a translation app to see the result.':'你在翻译工具里输入一句话，屏幕上出现译文。'},
+].map((layer,i)=>({...layer,level:i+1})).reverse();
+const notes=[...layers,{id:'map',title:'AI stack',level:0,text:en?'Read from the bottom up.':'从底部向上读。'}];
+---
+<div class="study" role="group" aria-label={en?'Five layers of AI':'AI 的五个层次'} aria-describedby="study-help">
+  <p class="sr-only" id="study-help">{en?'Drag any sticky note, or focus its title and use the arrow keys. Click its text or press Enter on the title to edit.':'拖动任意便签，或聚焦标题后用方向键移动。点正文或在标题上按回车可改写。'}</p>
+  <svg class="threads" aria-hidden="true">
+    {notes.filter(note=>note.id!=='map').map(note=><path data-from="map" data-to={note.id}/>)}
+  </svg>
+  {notes.map(({id,title,text,level})=>(
+    <section class="memo" data-item={id}>
+      <h4><button type="button" class="handle" aria-describedby="study-help">{title}</button>{level > 0 && <small>{level}</small>}</h4>
+      {id==='map' && <div class="stack">
+        {layers.map(layer=><button type="button" data-layer={layer.id} aria-pressed={layer.level===1}>{layer.level} · {layer.title}</button>)}
+      </div>}
+      <p class="body" data-label={title}>{text}</p>
+    </section>
+  ))}
+</div>
+<script>
+  for (const sheet of document.querySelectorAll<HTMLElement>('.study')) {
+    const items=new Map(Array.from(sheet.querySelectorAll<HTMLElement>('[data-item]'),el=>[el.dataset.item!,el]));
+    const paths=sheet.querySelectorAll<SVGPathElement>('.threads path');
+    let topLayer=0;
+    // Intersect the centre-to-centre line with the actual tilted paper edge.
+    function edge(item:HTMLElement,rect:DOMRect,dx:number,dy:number) {
+      const angle=(parseFloat(getComputedStyle(item).rotate)||0)*Math.PI/180;
+      const c=Math.cos(angle), s=Math.sin(angle);
+      const factor=Math.max(Math.abs(dx*c+dy*s)/(item.offsetWidth/2),Math.abs(dy*c-dx*s)/(item.offsetHeight/2),.001);
+      return {x:rect.left+rect.width/2+dx/factor,y:rect.top+rect.height/2+dy/factor};
+    }
+    function connect() {
+      const board=sheet.getBoundingClientRect();
+      for (const path of paths) {
+        const source=items.get(path.dataset.from!)!,target=items.get(path.dataset.to!)!;
+        const a=source.getBoundingClientRect(), b=target.getBoundingClientRect();
+        const dx=b.left+b.width/2-a.left-a.width/2, dy=b.top+b.height/2-a.top-a.height/2;
+        const across=Math.abs(dx)/(a.width+b.width)>Math.abs(dy)/(a.height+b.height);
+        const sx=across?Math.sign(dx):0, sy=across?0:Math.sign(dy);
+        const start=edge(source,a,dx,dy), end=edge(target,b,-dx,-dy);
+        const x=start.x-board.left,y=start.y-board.top,u=end.x-board.left,v=end.y-board.top;
+        const bend=Math.max(12,Math.abs(across?u-x:v-y)*.55);
+        path.setAttribute('d',`M${x} ${y} C${x+sx*bend} ${y+sy*bend} ${u-sx*bend} ${v-sy*bend} ${u} ${v}`);
+      }
+    }
+    const buttons=sheet.querySelectorAll<HTMLButtonElement>('[data-layer]');
+    function highlight(id:string){
+      if(id==='map')return;
+      buttons.forEach(btn=>btn.setAttribute('aria-pressed',String(btn.dataset.layer===id)));
+      paths.forEach(path=>path.toggleAttribute('data-active',path.dataset.to===id));
+    }
+    for(const button of buttons){
+      button.onclick=()=>{
+        const note=items.get(button.dataset.layer!)!;
+        highlight(note.dataset.item!);
+        note.style.zIndex=String(++topLayer);
+        if(!matchMedia('(prefers-reduced-motion: reduce)').matches)
+          note.animate([{scale:1},{scale:1.035},{scale:1}],{duration:350});
+      };
+    }
+    const fit:(()=>void)[]=[];
+    for (const item of items.values()) {
+      const handle=item.querySelector<HTMLButtonElement>('.handle')!;
+      const body=item.querySelector<HTMLElement>('.body')!;
+      let dx=0,dy=0;
+      let drag:{id:number;x:number;y:number;dx:number;dy:number; moved:boolean;onText:boolean}|undefined;
+      function move(x:number,y:number) {
+        const rect=item.getBoundingClientRect(), board=sheet.getBoundingClientRect();
+        dx=Math.max(dx+board.left-rect.left,Math.min(x,dx+board.right-rect.right));
+        dy=Math.max(dy+board.top-rect.top,Math.min(y,dy+board.bottom-rect.bottom));
+        item.style.translate=`${dx}px ${dy}px`;
+      }
+      function edit() {
+        body.contentEditable='plaintext-only';
+        body.setAttribute('role','textbox');
+        body.setAttribute('aria-label',body.dataset.label!);
+        body.focus({preventScroll:true});
+      }
+      body.addEventListener('blur',()=>{
+        body.removeAttribute('contenteditable');body.removeAttribute('role');body.removeAttribute('aria-label');
+      });
+      body.addEventListener('keydown',e=>{if(e.key==='Escape')handle.focus();});
+      item.addEventListener('focusin',()=>{highlight(item.dataset.item!);item.style.zIndex=String(++topLayer);});
+      fit.push(()=>move(dx,dy));
+      item.addEventListener('pointerdown',e=>{
+        if(e.target instanceof Element && e.target.closest('[data-layer]'))return;
+        if(e.button!==0 || !e.isPrimary || drag || (body.isContentEditable && body.contains(e.target as Node)))return;
+        e.preventDefault();
+        handle.focus({preventScroll:true});item.style.zIndex=String(++topLayer);
+        drag={id:e.pointerId,x:e.clientX,y:e.clientY,dx,dy,moved:false,onText:body.contains(e.target as Node)};
+        item.setPointerCapture(e.pointerId);
+      });
+      item.addEventListener('pointermove',e=>{
+        if(drag?.id!==e.pointerId)return;
+        const x=e.clientX-drag.x,y=e.clientY-drag.y;
+        if(!drag.moved && Math.hypot(x,y)<3)return;
+        drag.moved=true;item.toggleAttribute('data-lifted',true);
+        move(drag.dx+x,drag.dy+y);connect();
+      });
+      item.addEventListener('pointerup',e=>{
+        if(drag?.id===e.pointerId && !drag.moved && drag.onText) edit();
+      });
+      item.addEventListener('lostpointercapture',e=>{
+        if(e.target!==item || drag?.id!==e.pointerId)return;
+        drag=undefined;item.removeAttribute('data-lifted');
+      });
+      handle.addEventListener('click',e=>{if(e.detail===0)edit();});
+      handle.addEventListener('keydown',e=>{
+        const arrows:Record<string,[number,number]>={ArrowLeft:[-8,0],ArrowRight:[8,0],ArrowUp:[0,-8],ArrowDown:[0,8]};
+        const step=arrows[e.key];if(step){e.preventDefault();move(dx+step[0],dy+step[1]);connect();}
+      });
+    }
+    const observer=new ResizeObserver(()=>{fit.forEach(fn=>fn());connect();});
+    observer.observe(sheet); for (const item of items.values()) observer.observe(item);
+    connect();
+  }
+</script>
+
+<style>
+  .study { position:relative; isolation:isolate; min-width:0; overflow:hidden; container-type:inline-size;
+    display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); grid-template-areas:"apps models" "map infra" "chips energy";
+    align-items:center; align-content:space-evenly; gap:16px 7%; padding:22px 6%;
+    background-image:radial-gradient(color-mix(in srgb,var(--fg-muted) 20%,transparent) .7px,transparent .9px); background-size:14px 14px; }
+  .threads { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; fill:none; stroke:var(--fg-muted); stroke-width:1.25; }
+  .memo { --tint:var(--mark); position:relative; min-width:0; padding:9px 10px; box-sizing:border-box;
+    color:var(--fg); background:color-mix(in srgb,var(--tint) 55%,var(--bg));
+    border:1px solid color-mix(in srgb,var(--tint) 45%,var(--border)); border-radius:2px 2px 5px 2px;
+    box-shadow:1px 4px 6px -4px var(--fg-muted),0 1px 2px var(--paper-shadow); cursor:grab; user-select:none; touch-action:none; }
+  .memo::before { content:''; position:absolute; width:34px; height:10px; left:var(--tape,38%); top:-6px; rotate:var(--tape-tilt,-7deg);
+    background:color-mix(in srgb,var(--border) 84%,transparent); clip-path:polygon(2% 0,99% 1%,96% 36%,100% 75%,97% 100%,1% 98%,4% 64%,0 28%); pointer-events:none; }
+  .memo[data-lifted] { cursor:grabbing; box-shadow:2px 8px 16px -6px var(--fg-muted); }
+  [data-item="apps"] { grid-area:apps; rotate:-3deg; left:3%; }
+  [data-item="models"] { grid-area:models; rotate:2deg; top:4px; left:-3%; --tape:68%; --tape-tilt:9deg; --tint:color-mix(in srgb,var(--sage) 28%,var(--bg)); }
+  [data-item="map"] { grid-area:map; rotate:-1.4deg; left:1%; --tape:22%; --tint:var(--bg-raised); }
+  [data-item="infra"] { grid-area:infra; rotate:2deg; left:-2%; top:6px; --tape:61%; --tint:var(--selection); }
+  [data-item="chips"] { grid-area:chips; rotate:2.2deg; left:5%; top:-2px; --tape:26%; --tape-tilt:6deg; --tint:var(--selection); }
+  [data-item="energy"] { grid-area:energy; rotate:-2.5deg; top:6px; --tape:64%; --tint:var(--bg-raised); }
+  .memo h4 { display:flex; align-items:baseline; flex-wrap:wrap; gap:2px 6px; margin:0 0 6px; font:600 clamp(15px,3.1cqw,17px)/1.35 var(--feature-font); }
+  .memo h4 small { margin-inline-start:auto; color:var(--fg-muted); font:500 .75rem/1.3 var(--font-mono,monospace); }
+  .handle { background:none; color:inherit; border:0; padding:0; font:inherit; text-align:left; cursor:inherit; }
+  .handle, .body { scroll-margin-top:6rem; }
+  .body { margin:0; min-height:1.6em; max-height:24em; overflow:auto; touch-action:none; font:400 clamp(13px,2.7cqw,15px)/1.48 var(--feature-font); overflow-wrap:anywhere; }
+  .body[contenteditable] { cursor:text; user-select:text; touch-action:pan-y; }
+  .stack { display:grid; gap:3px; margin-block:6px; }
+  .stack button { padding:3px 0; min-height:23px; font:600 clamp(11px,2.75cqw,14px)/1.25 var(--feature-font); cursor:pointer; background:color-mix(in srgb,var(--sage) 22%,var(--bg)); color:var(--fg); border-radius:3px; }
+  .stack button:hover,.stack button[aria-pressed=true] { background:var(--fg);color:var(--bg); }
+  .threads path[data-active] { stroke:var(--accent); stroke-width:1.5; }
+  .handle,.stack button { overflow-wrap:anywhere; }
+  .study :focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+  @container(max-width:380px) {
+    .memo { padding:8px 7px; }
+    .handle {font-size:12px;}
+    .memo h4 small {display:none}
+    .body {font-size:12px;}
+    .stack button {font-size:10px}
+  }
+</style>

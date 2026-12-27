@@ -19,6 +19,7 @@ const isActive = (path: string) =>
   path.split("/").filter(Boolean)[0];
 
 const links = [
+  { path: "/#lab", label: locale === "en" ? "Home" : "首页" },
   { path: "/about", label: t.nav.about },
   { path: "/notes", label: locale === "en" ? "Knowledge" : "知识" },
   { path: "/projects", label: locale === "en" ? "Projects" : "工程" },
@@ -40,7 +41,7 @@ const languageHref = getRelativeLocaleUrl(otherLocale, languagePath);
   {t.a11y.skipToContent}
 </a>
 
-<header class="app-layout">
+<header class="app-layout masthead">
   <div class="border-border flex items-center justify-between gap-6 border-b py-5 sm:py-6">
     <a
       href={getRelativeLocaleUrl(locale, "")}
@@ -57,7 +58,7 @@ const languageHref = getRelativeLocaleUrl(otherLocale, languagePath);
         {links.map(l => (
           <li>
             <a
-              href={getRelativeLocaleUrl(locale, l.path.slice(1))}
+              data-section={l.path.slice(1)} href={l.path === "/#lab" ? getRelativeLocaleUrl(locale, "") + "#lab" : getRelativeLocaleUrl(locale, l.path.slice(1))}
               class:list={["nav-link", { "active-nav": isActive(l.path) }]}
               aria-current={isActive(l.path) ? "page" : undefined}
             >
@@ -105,7 +106,7 @@ const languageHref = getRelativeLocaleUrl(otherLocale, languagePath);
           {links.map(l => (
             <li>
               <a
-                href={getRelativeLocaleUrl(locale, l.path.slice(1))}
+                data-section={l.path.slice(1)} href={l.path === "/#lab" ? getRelativeLocaleUrl(locale, "") + "#lab" : getRelativeLocaleUrl(locale, l.path.slice(1))}
                 class:list={{ "active-nav": isActive(l.path) }}
               >
                 {l.label}
@@ -118,7 +119,32 @@ const languageHref = getRelativeLocaleUrl(otherLocale, languagePath);
   </div>
 </header>
 
+<script>
+  const masthead=document.querySelector<HTMLElement>('.masthead');
+  const lab=document.getElementById('lab');
+  if(masthead && lab){
+    const targets=[lab,...document.querySelectorAll<HTMLElement>('.card[id^="section-"]')];
+    let queued=false;
+    const sync=()=>{
+      queued=false;
+      const y=masthead.getBoundingClientRect().bottom+Math.min(innerHeight*.22,150);
+      const current=targets.find(el=>{const rect=el.getBoundingClientRect();return rect.top<=y && rect.bottom>y});
+      const id=current===lab?'#lab':current?.id.replace('section-','');
+      masthead.querySelectorAll<HTMLAnchorElement>('[data-section]').forEach(a=>{
+        if(a.dataset.section===id)a.setAttribute('aria-current','location');else a.removeAttribute('aria-current');
+      });
+    };
+    const schedule=()=>{if(!queued){queued=true;requestAnimationFrame(sync)}};
+    addEventListener('scroll',schedule,{passive:true});addEventListener('resize',schedule);sync();
+    masthead.querySelector('.mobile-menu')?.addEventListener('click',e=>{
+      if(e.target instanceof Element && e.target.closest('a'))masthead.querySelector('details')?.removeAttribute('open');
+    });
+  }
+</script>
 <style>
+  .masthead {position:sticky;top:0;z-index:30;background:var(--bg);}
+  .masthead [aria-current] {color:var(--accent);text-decoration:underline;text-underline-offset:.4em;}
+
   .site-title {
     display: inline-flex;
     align-items: center;

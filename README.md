@@ -6,7 +6,7 @@
 
 ## SerialFlow
 
-设备每隔 20 毫秒发来一行温度，怎么看出它是在缓慢升高，还是每秒波动一次？我做了一个 Windows 调试工具，把串口、TCP 和 UDP 收发、数据解析与实时绘图放在同一个窗口里。
+SerialFlow 是我为 Windows 开发的串口与网络调试工具。现代化界面将多路终端、工作流画布和示波器放在同一窗口。拖入内置插件，连线就能完成解析、运算和绘图。常用配置还可以做成 JSON 预设，在不同项目间复用。
 
 [![SerialFlow 工作流与实时温度曲线](site/src/assets/serialflow/workflow.png)](https://angelina421.github.io/Angelina_Blog/projects/serialflow/)
 
@@ -53,6 +53,6 @@ npm run check
 
 SerialFlow 图标和界面截图来自我的 [SerialFlow 工程](https://github.com/angelina421/SerialFlow)。
 
-首页摄影图片来自 Unsplash：[Amal K Raju](https://unsplash.com/photos/abstract-architectural-lines-with-light-and-shadow-qaO04vmpMd8)、[Ivona Rož](https://unsplash.com/photos/books-sit-open-on-a-desk-illuminated-by-light-qPQX5q6Su5w)、[Lazar Stankovic](https://unsplash.com/photos/laptop-screen-with-system-monitoring-terminal-d8o0hJ1NZ1c)、[Duc Nguyen](https://unsplash.com/photos/modern-concrete-entryway-with-stairs-leading-up-e8o4kG2aRkg) 和 [Priscilla Du Preez](https://unsplash.com/photos/a-cup-of-coffee-and-a-notebook-on-a-table-CeW--PHwpGc)。图片已放在项目中，页面不依赖外部图片链接。
+首页摄影图片来自 Unsplash：[Amal K Raju](https://unsplash.com/photos/abstract-architectural-lines-with-light-and-shadow-qaO04vmpMd8)、[Ivona Rož](https://unsplash.com/photos/books-sit-open-on-a-desk-illuminated-by-light-qPQX5q6Su5w)、[Lazar Stankovic](https://unsplash.com/photos/laptop-screen-with-system-monitoring-terminal-d8o0hJ1NZ1c)、[Alexandre Debiève](https://unsplash.com/photos/macro-photography-of-black-circuit-board-FO7JIlwjOtU) 和 [Priscilla Du Preez](https://unsplash.com/photos/a-cup-of-coffee-and-a-notebook-on-a-table-CeW--PHwpGc)。图片已放在项目中，页面不依赖外部图片链接。
 
 AstroSage 主题的原始 MIT 许可声明保留在 [LICENSE](LICENSE) 和 [theme/LICENSE](theme/LICENSE) 中。

@@ -16,8 +16,12 @@ const Content = rendered?.Content;
   <BasePage title={`${title} · Angelina Blog`} {description}>
     <article data-pagefind-body>
       <a class="back" href={getRelativeLocaleUrl(locale, 'projects')}>← {en ? 'Projects' : '工程'}</a>
-      <SerialFlow {entry} />
-      <div class="guide"><Content /></div>
+      <SerialFlow {entry}>
+        <div class="guide"><Content /></div>
+        <a class="preset" download="millivolts.json" href={import.meta.env.BASE_URL.replace(/\/$/, '') + '/millivolts.json'}>
+          {en ? 'Download the mV → V preset (JSON)' : '下载毫伏转伏插件预设（JSON）'}
+        </a>
+      </SerialFlow>
     </article>
   </BasePage>
 ) : <EntryArticle {entry} />}
@@ -36,6 +40,8 @@ const Content = rendered?.Content;
 
 <style>
   article { margin-top:clamp(-3rem,-3vw,-1rem); }
+  .preset { display:block; max-width:42rem; margin:1rem auto; color:var(--accent); text-decoration:underline; text-underline-offset:.25rem; }
+  .preset:hover { color:var(--fg); }
   .back { display:inline-flex; align-items:center; min-height:44px; margin-bottom:1rem; color:var(--fg-muted); font-size:1rem; }
   .back:hover { color:var(--accent); text-decoration:underline; }
   article :global(a:focus-visible) { outline:3px solid var(--accent); outline-offset:4px; }

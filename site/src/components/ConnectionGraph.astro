@@ -1,0 +1,45 @@
+---
+import {layout} from '../lib/connection-layout';
+interface Props { en:boolean; topics:{node:number;name:string;note:string}[] }
+const {en, topics} = Astro.props;
+const byNode=new Map(topics.map(t=>[t.node,t]));
+---
+<div class="map">
+    <svg class="network" viewBox="64 18 382 336" role="group"
+      aria-label={en?'Connections between notes':'笔记关联图'} aria-describedby="graph-help">
+        <g class="links" aria-hidden="true">
+          {layout.flatMap(([x,y,,links]) => links.map(i => <line x1={x} y1={y} x2={layout[i][0]} y2={layout[i][1]}/>))}
+        </g>
+        {layout.map(([x,y,r],i) => (
+          <g data-point={i} transform={`translate(${x} ${y})`} class="point" data-note={byNode.get(i)?.note}
+            role={byNode.has(i)?'button':undefined} tabindex={byNode.has(i)?0:undefined} aria-label={byNode.get(i)?.name} aria-hidden={byNode.has(i)?undefined:'true'}>
+            <circle class="hit" r={byNode.has(i)?14:9} fill="transparent"/>
+            <circle class:list={["dot", { hub:byNode.has(i), marker:[40,41,42].includes(i) }]} r={byNode.has(i)?6.5:r}/>
+            {byNode.has(i) && <text y={22} text-anchor="middle">{byNode.get(i)?.name}</text>}
+          </g>
+        ))}
+    </svg>
+  <p id="graph-help" class="sr-only">{en?'Drag a node or its label to move the connected notes. Use Tab to focus a named node, the arrow keys to move it, and Home to reset the layout.':'拖动节点或名称可牵动相连的笔记。用 Tab 选中关键词后，可用方向键移动，按 Home 复位。'}</p>
+  <p class="sr-only" data-graph-caption aria-live="polite"></p>
+</div>
+<style>
+  .map { position:relative; min-width:0; min-height:0; }
+  .network { position:absolute; inset:8px 0; display:block; width:100%; height:calc(100% - 16px); touch-action:pan-y pinch-zoom; user-select:none; }
+  .network:has([data-held]), .point[data-held] { cursor:grabbing; }
+  .links line { stroke:color-mix(in srgb,var(--fg-muted) 70%,var(--bg)); stroke-width:2; }
+  .point { cursor:grab; outline:none; touch-action:none; }
+  .dot { fill:var(--fg-muted); }
+  .dot.hub { fill:var(--fg); }
+  .dot.marker { fill:var(--sage); }
+  .point text { font:400 16px system-ui,sans-serif; fill:var(--fg); paint-order:stroke; stroke:var(--bg); stroke-width:3px; stroke-linejoin:round; pointer-events:bounding-box; }
+  .point[data-active] .dot { fill:var(--accent); stroke:var(--bg); stroke-width:1; }
+  .links line[data-active] { stroke:var(--accent); }
+  [data-muted] { opacity:.2; }
+  .network:has([data-held]) [data-muted] { opacity:.48; }
+  .point[data-held] .hit { fill:color-mix(in srgb,var(--accent) 14%,transparent); }
+  @media(prefers-reduced-motion:no-preference) {
+    .point,.links line { transition:opacity 140ms ease-out; }
+    .point text { transition:transform 140ms ease-out; }
+    .point[data-active] text { transform:translateY(6px); }
+  }
+</style>

@@ -1,0 +1,104 @@
+---
+interface Props { en:boolean; topics:ReturnType<typeof import('../lib/knowledge-topics').knowledgeTopics> }
+const {en,topics}=Astro.props;
+---
+<div class="index-desk">
+  <label class="lookup"><span aria-hidden="true"></span><input type="search" placeholder={en?'Find a concept or subject':'搜索概念或学科'} aria-label={en?'Find a concept or subject':'搜索概念或学科'} autocomplete="off"/></label>
+  <div class="stack">
+    {topics.map(({node,name,note,concept,answer},i)=><div class="index-card" data-name={[name,concept,note,answer].join(' ')} hidden={i!==0}>
+      <h4>{concept}</h4><p class="question">{note}</p><p>{answer}</p>
+      <button type="button" data-concept={node}>{name} · {en?'Locate on graph':'在图谱中定位'} <span aria-hidden="true">↗</span></button>
+    </div>)}
+    <p class="empty" hidden>{en?'No matching subject. Try Computing.':'没有匹配的学科，试试「计算机」。'}</p>
+  </div>
+  <nav aria-label={en?'Browse subject cards':'翻阅学科卡片'}>
+    <button type="button" data-step="-1" aria-label={en?'Previous subject':'上一个学科'}>←</button>
+    <output aria-live="polite">1 / {topics.length}</output>
+    <button type="button" data-step="1" aria-label={en?'Next subject':'下一个学科'}>→</button>
+  </nav>
+</div>
+<script>
+  for (const desk of document.querySelectorAll<HTMLElement>('.index-desk')) {
+    const input=desk.querySelector('input')!, stack=desk.querySelector<HTMLElement>('.stack')!;
+    const cards=Array.from(desk.querySelectorAll<HTMLElement>('.index-card'));
+    const arrows=desk.querySelectorAll<HTMLButtonElement>('[data-step]');
+    const tally=desk.querySelector('output')!, empty=desk.querySelector<HTMLElement>('.empty')!;
+    const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+    let matches=cards, index=0;
+    function show(direction=0) {
+      const current=matches[index];
+      for(const card of cards) card.hidden=card!==current;
+      empty.hidden=!!current;
+      tally.value=matches.length ? `${index+1} / ${matches.length}` : '0 / 0';
+      for(const button of arrows) button.disabled=matches.length<2;
+      if(current && direction && !reduced.matches)
+        current.animate([{transform:`translateX(${direction*18}px) rotate(${direction*2}deg)`,opacity:.6},{transform:'none',opacity:1}],{duration:210,easing:'ease-out'});
+    }
+    function turn(step:number) {
+      if(matches.length<2)return;
+      index=(index+step+matches.length)%matches.length;show(step);
+    }
+    for(const button of arrows)button.onclick=()=>turn(Number(button.dataset.step));
+    desk.addEventListener('keydown',event=>{
+      if(event.target===input)return;
+      if(event.key==='ArrowLeft'||event.key==='ArrowRight'){
+        event.preventDefault();
+        const focused=(event.target as Element).hasAttribute('data-concept');
+        turn(event.key==='ArrowLeft'?-1:1);
+        if(focused)matches[index]?.querySelector('button')?.focus();
+      }
+    });
+    input.addEventListener('input',()=>{
+      const query=input.value.trim().toLowerCase();
+      matches=cards.filter(card=>card.dataset.name!.toLowerCase().includes(query));
+      index=0;show();
+    });
+    let swipe:{id:number;x:number;card:HTMLElement}|undefined;
+    stack.addEventListener('pointerdown',event=>{
+      const target=event.target as Element;
+      const card=target.closest<HTMLElement>('.index-card');
+      if(!card||target.closest('button')||matches.length<2||!event.isPrimary||event.button!==0)return;
+      swipe={id:event.pointerId,x:event.clientX,card};stack.setPointerCapture(event.pointerId);
+    });
+    stack.addEventListener('pointermove',event=>{
+      if(!swipe||swipe.id!==event.pointerId)return;
+      const dx=Math.max(-64,Math.min(64,event.clientX-swipe.x));
+      swipe.card.style.transform=`translateX(${dx*.45}px) rotate(${dx*.045}deg)`;
+    });
+    stack.addEventListener('pointerup',event=>{
+      if(!swipe||swipe.id!==event.pointerId)return;
+      const dx=event.clientX-swipe.x;
+      swipe.card.style.transform='';swipe=undefined;
+      if(Math.abs(dx)>26)turn(dx<0?1:-1);
+    });
+    stack.addEventListener('lostpointercapture',()=>{if(swipe)swipe.card.style.transform='';swipe=undefined;});
+  }
+</script>
+<style>
+  .index-desk { min-width:0; display:grid; align-content:center; gap:12px; padding:1.25rem 1.55rem; font-family:var(--feature-font); }
+  .lookup { display:flex; align-items:center; gap:10px; width:100%; border-bottom:1px solid var(--border); color:var(--fg-muted); }
+  .lookup span { position:relative; width:12px; height:12px; border:1.5px solid currentColor; border-radius:50%; }
+  .lookup span::after {content:'';position:absolute;bottom:-3px;right:-4px;width:6px;border-top:1.5px solid;rotate:45deg;}
+  input { min-width:0; width:100%; padding:6px 0; background:none; border:0; color:var(--fg); font:inherit; }
+  input::placeholder { color:var(--fg-muted); }
+  .stack { position:relative; isolation:isolate; margin:5px 4px 0; touch-action:pan-y; }
+  .stack::before,.stack::after { content:''; z-index:-1; position:absolute; inset:2px 0 0; border:1px solid var(--border); background:var(--bg-raised); border-radius:3px; }
+  .stack::before { transform:translate(-4px,4px) rotate(-3deg); }
+  .stack::after { transform:translate(4px,5px) rotate(2deg); background:color-mix(in srgb,var(--sage) 15%,var(--bg)); }
+  .index-card,.empty { position:relative; display:grid; align-content:start; gap:10px; padding:18px 15px 15px 24px; border:1px solid var(--border); border-radius:3px; min-height:11rem; color:var(--fg);
+    background:linear-gradient(to right,transparent 13px,color-mix(in srgb,var(--accent) 35%,transparent) 13px 14px,transparent 14px),repeating-linear-gradient(to bottom,transparent 0 22px,color-mix(in srgb,var(--border) 65%,transparent) 22px 23px),var(--bg);
+    box-shadow:1px 4px 9px -6px var(--fg-muted); }
+  .question { color:var(--fg-muted); }
+  .index-card{cursor:grab;user-select:none;} .index-card:active{cursor:grabbing;}
+  [hidden]{display:none} h4,p{margin:0} h4{font:600 1.3rem/1.2 var(--feature-font);}
+  .index-card p,.empty {font:400 .91rem/1.6 var(--feature-font);}
+  button { color:var(--fg); font:inherit; cursor:pointer; }
+  [data-concept] { justify-self:start; align-self:end; background:var(--bg); border:0; padding:.25rem 0; color:var(--accent); font-size:.85rem; }
+  nav { display:flex; justify-content:flex-end; align-items:center; gap:12px; }
+  nav button { background:none; border:1px solid var(--border); border-radius:50%; width:42px; height:42px; }
+  button:hover:not(:disabled) { color:var(--accent); border-color:currentColor; text-decoration:underline; }
+  nav button:disabled {opacity:.35;cursor:default;}
+  output { color:var(--fg-muted); font:.78rem var(--font-mono,monospace); }
+  :is(button,input):focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+  @media(max-width:720px){.index-desk{gap:12px;padding:17px 22px}.index-card{min-height:9rem}}
+</style>

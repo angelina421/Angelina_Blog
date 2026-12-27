@@ -1,0 +1,159 @@
+---
+import { criticalLine, zeros, end } from '../lib/critical-line';
+interface Props { en:boolean }
+const {en}=Astro.props;
+const start = 22;
+const points = Array.from({length:end*30+1},(_,i)=>{
+  const {re,im}=criticalLine(i/30);
+  return `${(re*52).toFixed(2)},${(-im*52).toFixed(2)}`;
+});
+const current = criticalLine(start);
+---
+<div class="riemann" data-locale={en?'en':'zh'}>
+  <p>{en?'Do all nontrivial zeros of ζ lie on the line Re(s) = ½? Move along the line on the left and follow ζ(s) on the right.':'ζ 函数的非平凡零点都在实部为 ½ 的直线上吗？沿左侧临界线移动，观察右侧的函数值。'}</p>
+  <svg viewBox="0 0 386 245" role="img" aria-label={en?'The left dot traces s = ½ + it. On the right, ζ(s) reaches the origin at each marked zero.':'左图标出临界线上的六个零点。左侧红点经过零点时，右侧红点经过原点。'}>
+    <g transform="translate(0 22)">
+      <rect x="22" y="2" width="54" height="196" fill="var(--sage)" opacity=".08"/>
+      <path d="M22 2V198H76V2" stroke="var(--border)" fill="none"/>
+      <path d="M49 2V198" stroke="var(--sage)" stroke-width="1.5" stroke-dasharray="4 3"/>
+      {zeros.map((t,i)=><g data-dot={i} transform={`translate(49 ${198-t*4.9})`}>
+        <circle r="4" fill="var(--sage)" stroke="var(--bg)" />
+        <text x="11" y="4">{i+1}</text>
+      </g>)}
+      <text x="1" y="11">40</text><text x="8" y="201">0</text>
+      <text x="49" y="218" text-anchor="middle">½</text>
+      <g class="source" transform={`translate(49 ${198-start*4.9})`}>
+        <path d="M-27 0H27" stroke="var(--accent)"/>
+        <circle r="5" fill="var(--accent)" stroke="var(--bg)" stroke-width="1.5"/>
+      </g>
+    </g>
+    <text x="49" y="14" text-anchor="middle">s = ½ + it</text>
+    <text x="244" y="14" text-anchor="middle">ζ(s)</text>
+    <g transform="translate(196 122)">
+      <g stroke="var(--border)" stroke-width=".85">
+        {[-1,1,2,3].map(x=><path d={`M${x*52} -100v200`} />)}
+        <path d="M-88 -52H173M-88 52H173"/>
+      </g>
+      <path d="M-88 0H180M0 -103V103" stroke="var(--fg-muted)" opacity=".55"/>
+      <text x="165" y="-7">Re</text><text x="6" y="-88">Im</text>
+      <text x="-14" y="17">0</text>
+      <polyline class="base" points={points.join(' ')} />
+      <polyline class="trail" points={points.slice(0,start*30+1).join(' ')} />
+      <line class="radius" x2={current.re*52} y2={-current.im*52} stroke="var(--accent)" stroke-width="1.3" stroke-dasharray="3 3"/>
+      <circle r="4" fill="var(--bg)" stroke="var(--fg)" stroke-width="1.6"/>
+      <g class="cursor" transform={`translate(${current.re*52} ${-current.im*52})`}>
+        <circle r="10" fill="var(--accent)" opacity=".16"/>
+        <circle r="4.5" fill="var(--accent)" stroke="var(--bg)" stroke-width="1.5"/>
+      </g>
+    </g>
+  </svg>
+  <div class="values"><span>t = <b class="time">{start.toFixed(4)}</b></span><span>|ζ(s)| = <b class="magnitude">{Math.hypot(current.re,current.im).toFixed(4)}</b></span></div>
+  <div class="controls">
+    <button type="button" class="play" aria-label={en?'Play':'播放'}>▶</button>
+    <input type="range" min="0" max={end} step="any" value={start} aria-label={en?'Imaginary part t':'虚部 t'} />
+    <span>{end}</span>
+  </div>
+  <div class="zeros">
+    <span>{en?'Zeros':'零点'}</span>
+    {zeros.map((t,i)=><button type="button" data-zero={t} aria-pressed="false" aria-label={`${en?'Zero':'零点'} ${i+1}, t ≈ ${t.toFixed(6)}`}>{i+1}</button>)}
+  </div>
+  <p class="hint" aria-live="polite">{en?'Select a zero to see the curve cross the origin. These six examples do not prove the conjecture.':'点选零点，观察曲线穿过原点。图中的六个例子不能证明猜想。'}</p>
+</div>
+<script>
+  import { criticalLine, end, zeros } from '../lib/critical-line';
+  for(const root of document.querySelectorAll<HTMLElement>('.riemann')){
+    const input=root.querySelector('input')!;
+    const play=root.querySelector<HTMLButtonElement>('.play')!;
+    const markers=root.querySelectorAll<HTMLButtonElement>('[data-zero]');
+    const points=root.querySelector('.base')!.getAttribute('points')!.split(' ');
+    const trail=root.querySelector('.trail')!, cursor=root.querySelector('.cursor')!;
+    const time=root.querySelector('.time')!, magnitude=root.querySelector('.magnitude')!;
+    const hint=root.querySelector('.hint')!, original=hint.textContent;
+    const en=root.dataset.locale==='en';
+    const source=root.querySelector('.source')!,radius=root.querySelector('.radius')!;
+    let frame=0;
+    function draw(t:number) {
+      const {re,im}=criticalLine(t);
+      const x=re*52,y=-im*52;
+      source.setAttribute('transform',`translate(49 ${198-t*4.9})`);
+      radius.setAttribute('x2',String(x));
+      radius.setAttribute('y2',String(y));
+      cursor.setAttribute('transform',`translate(${x} ${y})`);
+      trail.setAttribute('points',points.slice(0,Math.floor(t*30)+1).join(' ')+` ${x},${y}`);
+      time.textContent=t.toFixed(4);
+      magnitude.textContent=Math.hypot(re,im).toFixed(4);
+      input.value=String(t);
+      input.setAttribute('aria-valuetext',`t = ${time.textContent}, |ζ| = ${magnitude.textContent}`);
+    }
+    function select(active?:HTMLButtonElement) {
+      markers.forEach(btn=>btn.setAttribute('aria-pressed',String(btn===active)));
+      root.classList.toggle('at-zero',!!active);
+      hint.textContent=active ? (en?`Zero ${active.textContent} · At t ≈ ${Number(active.dataset.zero).toFixed(6)}, ζ(s) reaches the origin.`:`第 ${active.textContent} 个零点 · t ≈ ${Number(active.dataset.zero).toFixed(6)}，右图的红点与原点重合。`) : original;
+    }
+    function stop(){
+      cancelAnimationFrame(frame);
+      frame=0;
+      play.textContent='▶';
+      play.setAttribute('aria-label',en?'Play':'播放');
+    }
+    markers.forEach(btn=>btn.onclick=()=>{stop();select(btn);draw(Number(btn.dataset.zero));});
+    let dragging=false;
+    input.onpointerdown=()=>{dragging=true;stop();};
+    input.onlostpointercapture=()=>{dragging=false;};
+    input.oninput=()=>{
+      stop();
+      const t=input.valueAsNumber;
+      const i=dragging ? zeros.findIndex(z=>Math.abs(z-t)<.32) : -1;
+      select(markers[i]);
+      draw(zeros[i]??t);
+    };
+    play.onclick=()=>{
+      if(frame){stop();return;}
+      select();
+      play.textContent='Ⅱ';
+      play.setAttribute('aria-label',en?'Pause':'暂停');
+      const initial=input.valueAsNumber>=end?0:input.valueAsNumber;
+      let last=performance.now(),t=initial;
+      let next=zeros.findIndex(z=>z>initial+.00001);
+      function tick(now:number){
+        if(now>last){
+          t=Math.min(end,t+Math.min(now-last,100)/500);
+          last=now;
+          if(next>=0 && t>=zeros[next]){
+            t=zeros[next];
+            select(markers[next++]);
+            last=now+850;
+          }else if(root.classList.contains('at-zero'))select();
+          draw(t);
+        }
+        if(t>=end)stop();else frame=requestAnimationFrame(tick);
+      }
+      frame=requestAnimationFrame(tick);
+    };
+    document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
+    draw(input.valueAsNumber);
+  }
+</script>
+<style>
+  .riemann { min-width:0; display:grid; align-content:space-evenly; padding:1rem 1.25rem; gap:.45rem; color:var(--fg-muted); font: .875rem/1.55 var(--feature-font); }
+  p {margin:0;}
+  svg { width:100%; max-height:14rem; }
+  text { fill:var(--fg-muted); font:14px var(--font-mono); }
+  .values { display:flex; justify-content:space-between; font: .82rem var(--font-mono); }
+  .values b {color:var(--fg);font-weight:500;}
+  .at-zero .magnitude {color:var(--accent);}
+  .at-zero .cursor circle:first-child {r:14;opacity:.3;}
+  [data-dot] text {font-size:12px;}
+  polyline { fill:none; stroke:var(--sage); stroke-width:1.8; stroke-linejoin:round; }
+  .base {opacity:.32;}
+  .trail { stroke-width:2.2; }
+  .controls,.zeros {display:flex; align-items:center; gap:.5rem; font-size:.82rem;}
+  .zeros {justify-content:space-between;}
+  input { min-width:0; flex:1; height:2rem; accent-color:var(--accent); cursor:pointer; }
+  button { width:2rem; height:2rem; border-radius:50%; border:1px solid var(--border); color:var(--fg); cursor:pointer; }
+  button:hover {border-color:var(--accent);color:var(--accent);}
+  button[aria-pressed=true],.play { background:var(--accent);color:var(--accent-fg); }
+  button:focus-visible,input:focus-visible {outline:2px solid var(--accent);outline-offset:2px;}
+  .hint { min-height:3.1em; }
+  @media(max-width:380px){.riemann{padding:1rem}.values{font-size:.72rem}.zeros{gap:.2rem}}
+</style>

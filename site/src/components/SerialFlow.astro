@@ -18,7 +18,7 @@ const trace = (hz: number) => Array.from({length:101}, (_, i) =>
 <div class="product">
   <div class="pitch">
     <Heading translate="no"><img src={logo.src} width="54" height="54" alt="" />SerialFlow</Heading>
-    <p>{en ? 'Turn serial, TCP and UDP messages into live plots. Inspect raw frames and track the values that matter.' : '把串口数据画成实时曲线。在同一窗口收发和解析数据，支持串口、TCP 和 UDP。'}</p>
+    <p>{en ? 'A modern Windows workspace for serial, TCP and UDP debugging. Connect plugins on a visual canvas and reuse your own presets.' : '为串口与网络调试设计的现代化界面。在画布上拖放插件，连接成工作流，把常用配置存进自己的插件库。'}</p>
     <div class="actions">
       {preview ? <a class="primary" href={url}>{en ? 'Explore SerialFlow' : '查看产品演示'}</a> :
         <a class="primary" href={repo + '/releases'}>
@@ -29,9 +29,17 @@ const trace = (hz: number) => Array.from({length:101}, (_, i) =>
       {!preview && <a href={repo + '/blob/HEAD/docs/user-guide.md'}>{en ? 'Guide (中文)' : '使用手册'}</a>}
     </div>
   </div>
-  {preview && cover ? (
-    <a class="screen" href={url}><img src={cover.src} width={cover.width} height={cover.height} fetchpriority="high" alt={en ? 'Explore the SerialFlow workflow and oscilloscope' : '查看 SerialFlow 工作流和示波器演示'} /></a>
-  ) : (
+  {cover && (
+    <a class="screen" href={preview ? url : cover.src}><img src={cover.src} width={cover.width} height={cover.height} fetchpriority="high" alt={en ? 'Explore the SerialFlow workflow and oscilloscope' : '查看 SerialFlow 工作流和示波器演示'} /></a>
+  )}
+</div>
+{!preview && <>
+  <slot />
+  <section class="product demo">
+    <div class="pitch">
+      <h2 class="demo-title">{en ? 'Try the signal generator' : '试试数据生成插件'}</h2>
+      <p>{en ? 'This browser demo simulates a signal generator wired to a plot. Switch frequencies and count the peaks in two seconds.' : '这里模拟了「数据生成」连接「绘图」的效果。切换频率，看看两秒内有几个波峰。'}</p>
+    </div>
     <div class="scope">
       <div class="controls">
         <span>{en ? 'Simulated signal' : '模拟信号'}</span>
@@ -57,8 +65,8 @@ const trace = (hz: number) => Array.from({length:101}, (_, i) =>
       </svg>
       <div class="readout"><span translate="no">Temp</span><output>{en ? 'Period' : '周期'} <b>1000</b> ms</output></div>
     </div>
-  )}
-</div>
+  </section>
+</>}
 
 <script>
   for (const scope of document.querySelectorAll('.scope')) {
@@ -92,6 +100,8 @@ const trace = (hz: number) => Array.from({length:101}, (_, i) =>
     background:#102629; color:#f4fafa; border-radius:1rem;
     font-family:"Segoe UI","Microsoft YaHei",sans-serif;
   }
+  .demo { margin-top:3rem; }
+  .demo-title { font-size:clamp(1.5rem,2.8vw,2rem); letter-spacing:normal; }
   .pitch,.scope { min-width:0; }
   h1,h2 { display:flex; align-items:center; gap:.22em; font:650 clamp(2.4rem,4.8vw,4.25rem)/1.1 "Segoe UI",sans-serif; letter-spacing:-.055em; margin:0; }
   .pitch img { width:.95em; height:.95em; }
