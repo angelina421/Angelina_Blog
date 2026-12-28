@@ -1,0 +1,266 @@
+[
+  {
+    "zh": {
+      "name": "愚者",
+      "theme": "启程",
+      "reading": "愚者脚边是悬崖，手里只有一小包行李。这张牌讲的是出发时的轻盈，也提醒你听一听脚边那声犬吠。"
+    },
+    "en": {
+      "name": "The Fool",
+      "theme": "Beginnings",
+      "reading": "The Fool travels light. A new start calls for openness, and the dog at the cliff edge deserves a hearing too."
+    }
+  },
+  {
+    "zh": {
+      "name": "魔术师",
+      "theme": "专注与行动",
+      "reading": "魔术师桌上摆齐了四种花色。它们像是你已经掌握的工具。想法能否落地，取决于你先拿起哪一件。"
+    },
+    "en": {
+      "name": "The Magician",
+      "theme": "Intent",
+      "reading": "The four suits are already on the table. The Magician turns intention into action by choosing a tool and putting it to work."
+    }
+  },
+  {
+    "zh": {
+      "name": "女祭司",
+      "theme": "直觉与秘密",
+      "reading": "女祭司把卷轴的一角藏在袍子里。信息还不完整时，可以先听听直觉，给尚未说出口的事留些时间。"
+    },
+    "en": {
+      "name": "The High Priestess",
+      "theme": "Intuition",
+      "reading": "Part of the scroll is hidden. The High Priestess invites you to listen to your intuition while the rest of the story emerges."
+    }
+  },
+  {
+    "zh": {
+      "name": "皇后",
+      "theme": "滋养与生长",
+      "reading": "麦穗长到了皇后的脚边。她象征滋养与成长。你想做的事，眼下最缺哪一种照料？"
+    },
+    "en": {
+      "name": "The Empress",
+      "theme": "Growth",
+      "reading": "Wheat ripens beside the Empress. Her gift is care. What would help a project or a relationship grow right now?"
+    }
+  },
+  {
+    "zh": {
+      "name": "皇帝",
+      "theme": "秩序与边界",
+      "reading": "皇帝坐在石座上，红袍下还穿着铠甲。清楚的边界能给人安全感。一直不卸甲，也会让人难以靠近。"
+    },
+    "en": {
+      "name": "The Emperor",
+      "theme": "Order",
+      "reading": "Armour shows under the Emperor’s robe. Boundaries offer safety, but wearing armour everywhere can keep people at a distance."
+    }
+  },
+  {
+    "zh": {
+      "name": "教皇",
+      "theme": "传统与传承",
+      "reading": "两名学生面前放着交叉的钥匙。教皇象征从师承和传统中学习，。哪条规矩值得你传下去？"
+    },
+    "en": {
+      "name": "The Hierophant",
+      "theme": "Tradition",
+      "reading": "The crossed keys suggest knowledge passed from teacher to student. Which tradition would you choose to carry forward?"
+    }
+  },
+  {
+    "zh": {
+      "name": "恋人",
+      "theme": "选择与信任",
+      "reading": "两人站在天使面前，目光各有去处。恋人牌也关乎选择。做出承诺之前，先看清自己最珍视的是什么。"
+    },
+    "en": {
+      "name": "The Lovers",
+      "theme": "Trust",
+      "reading": "The two figures look in different directions. The Lovers links commitment to choice. Which values do you want your promise to honour?"
+    }
+  },
+  {
+    "zh": {
+      "name": "战车",
+      "theme": "方向与意志",
+      "reading": "一黑一白两只斯芬克斯伏在车前，车手手里没有缰绳。战车象征意志力。两个愿望互相拉扯时，你想朝哪里走？"
+    },
+    "en": {
+      "name": "The Chariot",
+      "theme": "Direction",
+      "reading": "The driver holds no reins. The Chariot asks how you might guide two competing impulses towards a single goal."
+    }
+  },
+  {
+    "zh": {
+      "name": "力量",
+      "theme": "温柔与勇气",
+      "reading": "女子轻轻合拢狮子的嘴。这张牌里的勇气，是在愤怒或恐惧涌上来时，依然能选择自己怎样回应。"
+    },
+    "en": {
+      "name": "Strength",
+      "theme": "Courage",
+      "reading": "Gentle hands meet the lion’s jaws. Strength is the moment you feel anger or fear and still get to choose your response."
+    }
+  },
+  {
+    "zh": {
+      "name": "隐者",
+      "theme": "独处与思考",
+      "reading": "提灯只能照亮脚边几步。隐者的独处，是暂时放下别人的答案，听清自己接下来想往哪里走。"
+    },
+    "en": {
+      "name": "The Hermit",
+      "theme": "Solitude",
+      "reading": "The lantern lights only a few steps. The Hermit steps away from other people’s answers long enough to hear his own."
+    }
+  },
+  {
+    "zh": {
+      "name": "命运之轮",
+      "theme": "循环与变化",
+      "reading": "轮缘上的身影有升有降。命运之轮提醒人分清时机和努力。局势转向时，哪些计划值得跟着调整？"
+    },
+    "en": {
+      "name": "Wheel of Fortune",
+      "theme": "Cycles",
+      "reading": "Figures rise and fall with the wheel. When circumstances change, which parts of your plan should change with them?"
+    }
+  },
+  {
+    "zh": {
+      "name": "正义",
+      "theme": "权衡与决断",
+      "reading": "天平衡量证据，宝剑作出裁决。正义要求你把偏好和事实分开，也愿意为自己的判断承担后果。"
+    },
+    "en": {
+      "name": "Justice",
+      "theme": "Judgement",
+      "reading": "Scales weigh the evidence and a sword seals the decision. Justice asks for fairness and a willingness to own the consequences."
+    }
+  },
+  {
+    "zh": {
+      "name": "倒吊人",
+      "theme": "暂停与换位",
+      "reading": "倒吊人的神情很安静。有时越用力越难解开一个结，暂停一下，换个角度才看得见它是怎么系上的。"
+    },
+    "en": {
+      "name": "The Hanged Man",
+      "theme": "Perspective",
+      "reading": "The suspended figure looks calm. A pause can reveal how a knot was tied when pulling harder only makes it tighter."
+    }
+  },
+  {
+    "zh": {
+      "name": "死神",
+      "theme": "结束与更替",
+      "reading": "白马踏过王冠，远处升起太阳。死神象征一段经历的结束。承认它已经走完，才有空间迎接下一段。"
+    },
+    "en": {
+      "name": "Death",
+      "theme": "Change",
+      "reading": "Beyond the fallen crown, the sun rises. Death marks a symbolic ending. Acknowledging what is over makes room for what follows."
+    }
+  },
+  {
+    "zh": {
+      "name": "节制",
+      "theme": "调和与分寸",
+      "reading": "天使在两只杯子之间倒水。节制是一种反复调试的本领，试一点，看看结果，再把分寸调到合适。"
+    },
+    "en": {
+      "name": "Temperance",
+      "theme": "Balance",
+      "reading": "Water passes between two cups. Temperance finds balance through small adjustments, with time to notice what each one changes."
+    }
+  },
+  {
+    "zh": {
+      "name": "恶魔",
+      "theme": "欲望与束缚",
+      "reading": "两个人颈上的锁链其实很松。恶魔让人看见习惯里的诱惑。是什么短暂的满足，让你舍不得取下锁链？"
+    },
+    "en": {
+      "name": "The Devil",
+      "theme": "Attachment",
+      "reading": "The chains hang loose. The Devil draws attention to the rewards that keep a habit in place, even when leaving is possible."
+    }
+  },
+  {
+    "zh": {
+      "name": "高塔",
+      "theme": "突变与动摇",
+      "reading": "雷电击落塔顶的王冠。高塔常指突然的动摇。等尘埃落定，先看看地基里还有什么值得保留。"
+    },
+    "en": {
+      "name": "The Tower",
+      "theme": "Upheaval",
+      "reading": "Lightning knocks the crown off the tower. After a sudden upheaval, look closely at which foundations are still sound."
+    }
+  },
+  {
+    "zh": {
+      "name": "星星",
+      "theme": "希望与复原",
+      "reading": "一壶水倒回池里，一壶水浇在岸上。星星讲的是风波过后的复原，慢慢补回消耗，也重新相信未来。"
+    },
+    "en": {
+      "name": "The Star",
+      "theme": "Hope and renewal",
+      "reading": "One jug feeds the pool, the other the soil. The Star is the quiet work of replenishing what a difficult time has depleted."
+    }
+  },
+  {
+    "zh": {
+      "name": "月亮",
+      "theme": "直觉与疑惑",
+      "reading": "月光照亮小路，却照不清尽头。月亮提醒你留意直觉，也分一分，哪些是亲眼所见，哪些是担心催生的想象。"
+    },
+    "en": {
+      "name": "The Moon",
+      "theme": "Uncertainty",
+      "reading": "Moonlight reveals only part of the path. Notice your intuition, then separate what you saw from what fear filled in."
+    }
+  },
+  {
+    "zh": {
+      "name": "太阳",
+      "theme": "明朗与喜悦",
+      "reading": "孩子张开双臂骑在白马上。太阳象征疑虑消散后的坦然。事情有了好结果，你也可以大大方方地高兴。"
+    },
+    "en": {
+      "name": "The Sun",
+      "theme": "Joy",
+      "reading": "A child rides with open arms. The Sun brings the relief of clarity and permission to enjoy what has gone well."
+    }
+  },
+  {
+    "zh": {
+      "name": "审判",
+      "theme": "唤醒与回应",
+      "reading": "号角响起，人们抬头回应。审判指向一次诚实的回望。明白了过去为什么那样选择，这一次想怎样回答？"
+    },
+    "en": {
+      "name": "Judgement",
+      "theme": "Awakening",
+      "reading": "The trumpet calls people to rise. Judgement invites an honest look back. Knowing what shaped your last choice, what would you do today?"
+    }
+  },
+  {
+    "zh": {
+      "name": "世界",
+      "theme": "圆满与新生",
+      "reading": "花环合成一个圆，舞者仍在迈步。世界象征一个阶段的完成。回头看看，哪些曾经零散的经历终于连在了一起？"
+    },
+    "en": {
+      "name": "The World",
+      "theme": "Completion",
+      "reading": "The wreath is complete and the dancer is still moving. The World marks the moment separate experiences come together into a whole."
+    }
+  }
+]

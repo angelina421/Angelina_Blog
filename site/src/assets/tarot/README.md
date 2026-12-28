@@ -1,0 +1,26 @@
+# Rider–Waite–Smith tarot
+
+The 22 Major Arcana were illustrated by Pamela Colman Smith for Arthur Edward Waite, first published in 1909. Public domain illustrations via [Wikimedia Commons](https://commons.wikimedia.org/wiki/Category:Rider-Waite_tarot_deck). Original file names are preserved.
+
+- [RWS_Tarot_00_Fool](https://commons.wikimedia.org/wiki/File:RWS_Tarot_00_Fool.jpg)
+- [RWS_Tarot_01_Magician](https://commons.wikimedia.org/wiki/File:RWS_Tarot_01_Magician.jpg)
+- [RWS_Tarot_02_High_Priestess](https://commons.wikimedia.org/wiki/File:RWS_Tarot_02_High_Priestess.jpg)
+- [RWS_Tarot_03_Empress](https://commons.wikimedia.org/wiki/File:RWS_Tarot_03_Empress.jpg)
+- [RWS_Tarot_04_Emperor](https://commons.wikimedia.org/wiki/File:RWS_Tarot_04_Emperor.jpg)
+- [RWS_Tarot_05_Hierophant](https://commons.wikimedia.org/wiki/File:RWS_Tarot_05_Hierophant.jpg)
+- [RWS_Tarot_06_Lovers](https://commons.wikimedia.org/wiki/File:RWS_Tarot_06_Lovers.jpg)
+- [RWS_Tarot_07_Chariot](https://commons.wikimedia.org/wiki/File:RWS_Tarot_07_Chariot.jpg)
+- [RWS_Tarot_08_Strength](https://commons.wikimedia.org/wiki/File:RWS_Tarot_08_Strength.jpg)
+- [RWS_Tarot_09_Hermit](https://commons.wikimedia.org/wiki/File:RWS_Tarot_09_Hermit.jpg)
+- [RWS_Tarot_10_Wheel_of_Fortune](https://commons.wikimedia.org/wiki/File:RWS_Tarot_10_Wheel_of_Fortune.jpg)
+- [RWS_Tarot_11_Justice](https://commons.wikimedia.org/wiki/File:RWS_Tarot_11_Justice.jpg)
+- [RWS_Tarot_12_Hanged_Man](https://commons.wikimedia.org/wiki/File:RWS_Tarot_12_Hanged_Man.jpg)
+- [RWS_Tarot_13_Death](https://commons.wikimedia.org/wiki/File:RWS_Tarot_13_Death.jpg)
+- [RWS_Tarot_14_Temperance](https://commons.wikimedia.org/wiki/File:RWS_Tarot_14_Temperance.jpg)
+- [RWS_Tarot_15_Devil](https://commons.wikimedia.org/wiki/File:RWS_Tarot_15_Devil.jpg)
+- [RWS_Tarot_16_Tower](https://commons.wikimedia.org/wiki/File:RWS_Tarot_16_Tower.jpg)
+- [RWS_Tarot_17_Star](https://commons.wikimedia.org/wiki/File:RWS_Tarot_17_Star.jpg)
+- [RWS_Tarot_18_Moon](https://commons.wikimedia.org/wiki/File:RWS_Tarot_18_Moon.jpg)
+- [RWS_Tarot_19_Sun](https://commons.wikimedia.org/wiki/File:RWS_Tarot_19_Sun.jpg)
+- [RWS_Tarot_20_Judgement](https://commons.wikimedia.org/wiki/File:RWS_Tarot_20_Judgement.jpg)
+- [RWS_Tarot_21_World](https://commons.wikimedia.org/wiki/File:RWS_Tarot_21_World.jpg)

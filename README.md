@@ -31,6 +31,8 @@ npm run dev
 | --- | --- |
 | [site/src/content](site/src/content/) | Markdown 笔记、工程介绍与关于页面 |
 | [site/src/components](site/src/components/) | 首页、工程列表与 SerialFlow 交互演示 |
+| [site/src/components/home](site/src/components/home/) | 首页互动图、塔罗牌和主题小猫 |
+| [site/src/lib](site/src/lib/) | 图谱布局、曲线计算、互动状态和双语牌义 |
 | [site/sage.config.ts](site/sage.config.ts) | 站点信息、语言与主题配置 |
 | [theme](theme/) | 本地维护的 AstroSage 主题 |
 

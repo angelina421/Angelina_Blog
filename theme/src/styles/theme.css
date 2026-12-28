@@ -56,6 +56,21 @@
   --page-max: calc(var(--measure) + var(--rail-gap) + var(--rail));
 }
 
+:root {
+  --font-cjk: "Noto Sans SC Variable", "PingFang SC", "Microsoft YaHei", sans-serif;
+}
+:root:lang(zh) {
+  --font-body: "LXGW WenKai", var(--font-cjk);
+  --font-heading: var(--font-serif), serif;
+  --text-body: 1.0625rem;
+  --leading-body: 1.85;
+  --char: calc(1.15625rem * 0.487);
+}
+
+:root:lang(zh):has(.post-grid, .notes-wrap, .note-entry) {
+  --font-body: var(--font-cjk);
+}
+
 :root,
 [data-theme="light"] {
   color-scheme: light;

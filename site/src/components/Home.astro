@@ -1,8 +1,8 @@
 ---
 import { getRelativeLocaleUrl } from 'astro:i18n';
 import BasePage from './BasePage.astro';
-import FourierStudio from './FourierStudio.astro';
-import BlogFeatures from './BlogFeatures.astro';
+import FourierStudio from './home/FourierStudio.astro';
+import BlogFeatures from './home/BlogFeatures.astro';
 import type { Locale } from '../lib/content';
 
 interface Props { locale: Locale; }
@@ -14,24 +14,32 @@ const title = en ? 'Angelina Blog · Knowledge, projects, and essays' : 'Angelin
 const description = en ? 'A personal space for knowledge, experiments, and reflection.' : '一个记录知识、工程实践与思考的个人空间。';
 const sections = [
   {
-    number: '01', label: 'ABOUT', path: 'about', heading: en ? 'About' : '关于', image: 'open-books',
-    alt: en ? 'Books open in warm light' : '光线中的打开的书',
-    intro: en ? 'A quiet home for useful knowledge and unfinished ideas.' : '为有用的知识和未完成的想法，留一个安静的位置。',
+    path: 'about', heading: en ? 'About' : '关于', image: 'open-books',
+    alt: en ? 'Books open in warm light' : '阳光下摊开的书',
+    quote: en ? 'He loved reading without chasing every detail. When a passage struck home, he was so delighted he forgot to eat.' : '好读书，不求甚解，每有会意，便欣然忘食。',
+    attribution: en ? 'Tao Yuanming, The Gentleman of the Five Willows' : '陶渊明《五柳先生传》',
+    intro: en ? 'Halfway through a chapter, I often want to find a board and try the example myself. Here’s how my interests in circuits and computers fit together, and why I keep these notes online.' : '我常常读着读着，就想找块板子把书上的例子搭出来。这里写了我对电路和计算机的兴趣是怎么连在一起的，也说说我为什么想把这些笔记留在网上。',
   },
   {
-    number: '02', label: 'KNOWLEDGE', path: 'notes', heading: en ? 'Knowledge' : '知识', image: 'linux-terminal',
+    path: 'notes', heading: en ? 'Knowledge' : '知识', image: 'linux-terminal',
     alt: en ? 'Laptop showing a terminal' : '显示终端界面的笔记本电脑',
-    intro: en ? 'Notes on how things work, from circuits and logic to the systems built on them.' : '从电路里的信号，到计算机怎样执行指令，把一路遇到的问题按系列整理。',
+    quote: en ? 'Learning without reflection leaves you lost. Reflection without learning leads you into danger.' : '学而不思则罔，思而不学则殆。',
+    attribution: en ? 'Confucius, Analects 2.15' : '孔子《论语·为政》',
+    intro: en ? 'What happens after you type a command? My Linux notes follow the questions I had along the way, from installing the system and using the shell to managing files and setting up a network.' : '敲下一条命令之后，系统做了什么？我把学习 Linux 时遇到的问题按系列整理起来，从安装系统、使用 Shell，一路写到文件管理和网络配置。',
   },
   {
-    number: '03', label: 'PROJECTS', path: 'projects', heading: en ? 'Projects' : '工程', image: 'circuit-board',
+    path: 'projects', heading: en ? 'Projects' : '工程', image: 'circuit-board',
     alt: en ? 'Close-up of chips and traces on a laptop circuit board' : '笔记本电脑电路板上的芯片与走线',
-    intro: en ? 'Small tools and experiments built to answer real questions.' : '从真实问题出发，做一些小工具、实验与系统。',
+    quote: en ? 'What I learn on paper always feels incomplete. To know a thing fully, I must try it myself.' : '纸上得来终觉浅，绝知此事要躬行。',
+    attribution: en ? 'Lu You, Reading on a Winter Night, for My Son Ziyu' : '陆游《冬夜读书示子聿》',
+    intro: en ? 'Temperature readings arrive over the serial port too quickly to spot a pattern by eye. I linked the receiver, parser and plotter into a workflow that turns those lines of text into a live graph.' : '串口每隔一小会儿就传来一个温度值，光看数字很难看出变化。我把接收、提取和绘图串成一条工作流，让一行行读数在屏幕上连成曲线。',
   },
   {
-    number: '04', label: 'ESSAYS', path: 'essays', heading: en ? 'Essays' : '随笔', image: 'notebook',
+    path: 'essays', heading: en ? 'Essays' : '随笔', image: 'notebook',
     alt: en ? 'Coffee and an open notebook' : '桌上的咖啡与笔记本',
-    intro: en ? 'Reflections on learning, making, and the ideas that stay with me.' : '关于学习、创造，以及那些会留在心里的想法。',
+    quote: en ? 'What night has no moon? What place lacks bamboo and cypress? All too rare are people with time to spare, like the two of us.' : '何夜无月？何处无竹柏？但少闲人如吾两人者耳。',
+    attribution: en ? 'Su Shi, A Night Walk at Chengtian Temple' : '苏轼《记承天寺夜游》',
+    intro: en ? 'A lab note usually ends with the results. My thoughts tend to wander on. This is where I return to a question in the margin of a book or an idea that finally made sense on a walk.' : '实验记录写到「结果」就可以收笔了，脑子里却常常还留着些别的念头。读书时在页边打的问号，散步时忽然想通的小事，都留在这里慢慢写。',
   },
 ];
 ---
@@ -41,30 +49,41 @@ const sections = [
     <section class="cover" id="lab" aria-labelledby="cover-title">
       <div class="cover-copy">
         <h1 id="cover-title">Angelina Blog</h1>
-        <p class="lede">{en ? 'Hi, I’m Angelina. I write about circuits, computers and what I’m building.' : '你好，我是 Angelina。这里是我的电路实验、计算机笔记和随笔。'}</p>
+        <p class="lede">{en ? 'Hi, I’m Angelina. I write about circuits, computers and the things I make.' : '你好，我是 Angelina。这里记录我的电路实验、计算机笔记和随笔。'}</p>
+        <p class="intro-note">{en ? 'Some entries begin with a curious waveform on the oscilloscope. Others start with a command in the terminal and a result I didn’t expect.' : '有时是一段看不懂的波形，有时是终端里一行意料之外的输出。顺着这些小问题查下去，就有了这里的文章。'}</p>
       </div>
       <FourierStudio {en} />
     </section>
     <BlogFeatures {en} />
-    <div class="directory">
-      <aside class="rail">
-        <nav aria-label={en ? 'On this page' : '本页目录'}>
-          <h2>{en ? 'Inside the blog' : '栏目索引'}</h2>
-          {sections.map(item => <a href={'#section-'+item.path}><small>{item.number}</small>{item.heading}<span aria-hidden="true">↘</span></a>)}
-        </nav>
-      </aside>
-      <div class="cards">
-        {sections.map(item => <section class="card" id={'section-'+item.path} aria-labelledby={item.path+'-heading'}>
-          <a class="photo-link" href={url(item.path)} aria-label={item.heading}><img class="feature-photo" src={image(item.image)} alt={item.alt} width="1400" height="933" loading="lazy" /></a>
-          <div class="card-copy">
-            <h2 id={item.path+'-heading'}><a href={url(item.path)}>{item.heading}</a></h2>
-            <p>{item.intro}</p>
+    <nav class="directory" aria-label={en ? 'Blog sections' : '博客栏目'}>
+      {sections.map(item => (
+        <a class="section-row" id={'section-'+item.path} href={url(item.path)} aria-labelledby={item.path+'-heading'}>
+          <img src={image(item.image)} alt={item.alt} width="1400" height="933" loading="lazy" />
+          <div>
+            <h2 id={item.path+'-heading'}>{item.heading}</h2>
+            <figure>
+              <blockquote>{item.quote}</blockquote>
+              <figcaption>{item.attribution}</figcaption>
+            </figure>
           </div>
-        </section>)}
-      </div>
-    </div>
+          <p>{item.intro}</p>
+        </a>
+      ))}
+    </nav>
   </div>
 </BasePage>
+
+<script>
+  const cover=document.querySelector<HTMLElement>('.home-wrap .cover');
+  const header=document.querySelector<HTMLElement>('.masthead');
+  if(cover && header){
+    const observer=new ResizeObserver(()=>{
+      cover.style.setProperty('--masthead-height',header.getBoundingClientRect().height+'px');
+    });
+    observer.observe(header);
+    document.addEventListener('astro:before-swap',()=>observer.disconnect(),{once:true});
+  }
+</script>
 
 <style>
   :global(main.blog-main:has(.home-wrap)) { padding-top:clamp(1.25rem,3vw,2rem); }
@@ -73,32 +92,83 @@ const sections = [
   .cover { display:grid; grid-template-columns:1.55fr 1fr; align-items:center; gap:1.2rem; padding-bottom:1.5rem; }
   .cover h1 { margin:0; font:600 clamp(2.4rem,4.5vw,3.5rem)/1.1 var(--font-heading); letter-spacing:-.045em; }
   .lede { max-width:25em; margin:1.1rem 0 0; font-size:1.12rem; color:var(--fg-muted); line-height:1.85; text-wrap:pretty; }
-  .card h2 a:hover { color:var(--accent); text-decoration:underline; text-underline-offset:.18em; }
-  .photo-link { min-width:0; }
-  .photo-link:hover { opacity:.88; }
-  .feature-photo {display:block;width:100%;height:100%;object-fit:cover}
-  .section-index {font-size:.75rem;color:var(--fg-muted)}
+  .intro-note { max-width:29em; margin:.7rem 0 0; font-size:.98rem; line-height:1.8; color:var(--fg-muted); text-wrap:pretty; }
   .home-wrap a:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
   @media(max-width:600px){
     .cover { grid-template-columns:minmax(0,1fr) 31%; gap:.3rem; padding-block:1rem 2rem; }
     .cover h1 { font-size:clamp(1.7rem,7vw,2.35rem); }
     .lede { font-size:.93rem; margin-top:.6rem; line-height:1.65; }
   }
-  .directory { display:grid; grid-template-columns:minmax(9rem,.24fr) minmax(0,1fr); gap:clamp(2rem,5vw,5rem); border-top:1px solid var(--border); padding-block:3rem; }
-  .rail nav { position:sticky; top:6rem; }
-  .rail h2 { font-size:1.25rem; margin:0 0 1.25rem; }
-  .rail a { display:flex; align-items:center; gap:.75rem; }
-  .rail a { border-bottom:1px solid var(--border); padding:.8rem .25rem; color:var(--fg); }
-  .rail small,.rail span { color:var(--fg-muted); font-family:var(--font-mono); }
-  .rail span { margin-inline-start:auto; }
-  .rail a:hover { color:var(--accent); background:var(--bg-raised); }
-  .cards { display:grid; gap:1.5rem; }
-  .card { display:grid; grid-template-columns:minmax(0,.75fr) minmax(0,1fr); overflow:hidden; scroll-margin-top:6rem; border:1px solid var(--border); border-radius:.75rem; background:var(--bg); }
-  .card:target { border-color:var(--accent); }
-  .feature-photo { min-height:10rem; }
-  .card-copy { align-self:center; padding:clamp(1.2rem,3vw,2.1rem); }
-  .card h2 { font-size:clamp(1.8rem,3vw,2.6rem); letter-spacing:-.04em; margin:.4rem 0 .7rem; line-height:1.2; }
-  .card p { color:var(--fg-muted); line-height:1.7; }
-  @media (max-width:800px) { .directory { grid-template-columns:1fr; } .rail nav { position:static; display:flex; flex-wrap:wrap; gap:.5rem 1.1rem; } .rail h2 { width:100%; margin:0; } }
-  @media (max-width:620px) { .directory { padding-block:2rem; } .card { grid-template-columns:1fr; } .feature-photo { height:9rem; min-height:0; } .rail a { min-height:2.75rem; } }
+  @media(min-width:960px){
+    :global(main.blog-main:has(.home-wrap)) { padding-top:0; }
+    .cover {
+      min-height:calc(100dvh - var(--masthead-height,85px));
+      padding-block:2rem;
+    }
+  }
+  .directory { display:grid; gap:2rem; margin-bottom:2.5rem; }
+  .section-row {
+    --curve:3.75rem;
+    --frame:var(--curve) .45rem .45rem var(--curve);
+    display:grid;
+    grid-template-columns:34% minmax(0,1fr);
+    gap:.9rem clamp(1.5rem,3vw,2.4rem);
+    padding:.55rem clamp(1.5rem,3vw,2.2rem) .55rem .55rem;
+    scroll-margin-top:6rem;
+    border:1px solid var(--border);
+    border-left:0;
+    border-radius:var(--frame);
+    background:linear-gradient(90deg,transparent 10%,color-mix(in srgb,var(--bg-raised) 45%,transparent));
+    color:var(--fg);
+    text-decoration:none;
+  }
+  .section-row:nth-child(even) {
+    --frame:.45rem var(--curve) var(--curve) .45rem;
+    grid-template-columns:minmax(0,1fr) 34%;
+    padding-inline:clamp(1.5rem,3vw,2.2rem) .55rem;
+    border-left:1px solid var(--border);
+    border-right:0;
+    background:linear-gradient(270deg,transparent 10%,color-mix(in srgb,var(--bg-raised) 45%,transparent));
+  }
+  .section-row img {
+    grid-row:1/3;
+    display:block;
+    width:100%;
+    height:100%;
+    min-height:13rem;
+    object-fit:cover;
+    border-radius:var(--frame);
+  }
+  .section-row:nth-child(even) img { grid-column:2; }
+  #section-notes img { object-position:80% center; }
+  .section-row > div { align-self:end; padding-top:1rem; }
+  .section-row h2 { margin:0 0 .65rem; font:600 clamp(1.5rem,3vw,1.85rem)/1.25 var(--font-heading); }
+  .section-row figure { margin:0; }
+  .section-row blockquote {
+    margin:0; padding:0; border:0; background:none;
+    color:var(--fg); font:400 1.12rem/1.65 var(--font-heading); text-wrap:pretty;
+  }
+  .section-row figcaption { margin-top:.32rem; font-size:.85rem; line-height:1.55; color:var(--accent); }
+  .section-row figcaption::before { content:""; display:inline-block; width:1.4rem; height:1px; background:currentColor; vertical-align:middle; margin-right:.5rem; }
+  .section-row p { align-self:start; margin:0; padding-bottom:1rem; color:var(--fg-muted); font:400 1rem/1.8 var(--font-body); text-wrap:pretty; }
+  .section-row:is(:hover,:focus-visible) { border-color:color-mix(in srgb,var(--accent) 55%,var(--border)); }
+  .section-row:is(:hover,:focus-visible) h2 { color:var(--accent); }
+  @media(prefers-reduced-motion:no-preference){
+    .section-row { transition:border-color .2s ease; }
+  }
+  @media(max-width:680px){
+    .directory { gap:1rem; }
+    .section-row, .section-row:nth-child(even) {
+      --curve:1.75rem; gap:.9rem; padding:.95rem; grid-template-columns:30% minmax(0,1fr);
+      border:1px solid var(--border);
+    }
+    .section-row:nth-child(even) { grid-template-columns:minmax(0,1fr) 30%; }
+    .section-row img { grid-row:1; min-height:7rem; }
+    .section-row > div { align-self:center; padding:0; }
+    .section-row h2 { font-size:1.32rem; margin-bottom:.45rem; }
+    .section-row blockquote { font-size:1rem; line-height:1.6; }
+    .section-row figcaption { font-size:.78rem; }
+    .section-row figcaption::before { width:.8rem; margin-right:.3rem; }
+    .section-row p { grid-column:1/-1; border-top:1px solid var(--border); padding:.8rem 0 0; font-size:.93rem; line-height:1.75; }
+  }
 </style>

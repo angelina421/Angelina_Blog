@@ -1,0 +1,155 @@
+---
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import meanings from '../../lib/tarot.json';
+
+interface Props { en:boolean }
+const { en } = Astro.props;
+const art = import.meta.glob<ImageMetadata>('../../assets/tarot/*.jpg', {
+  eager: true, import: 'default'
+});
+const images = new Map(Object.entries(art).map(([path, src]) => {
+  const number = path.match(/RWS_Tarot_(\d{2})_/);
+  if (!number) throw new Error('Unexpected tarot image ' + path);
+  return [Number(number[1]), src] as const;
+}));
+if (Object.keys(art).length !== meanings.length) throw new Error('Incomplete tarot deck');
+const cards = meanings.map((meaning, index) => {
+  const src = images.get(index);
+  if (!src) throw new Error('Missing tarot image ' + index);
+  return { src, ...meaning[en ? 'en' : 'zh'] };
+});
+---
+<div class="tarot" role="group" aria-label={en?'Tarot cards':'塔罗牌'}>
+  <button class="deal" type="button" aria-label={en?'Spread the tarot cards':'展开塔罗牌'}></button>
+  <div class="spread" inert>
+    {cards.map(({name,src,theme,reading},i)=>{
+      const col=i%11;
+      const depth=(17-i+cards.length)%cards.length;
+      const angle=[-4,8,-12,14,-16,5,-7][depth]??0;
+      return <button type="button" aria-label={name} aria-pressed="false"
+        style={`--col:${col};--row:${Math.floor(i/11)};--angle:${(col-5)*1.6}deg;--lift:${(col-5)**2*.14}%;--depth:${depth};--stack-angle:${angle}deg;--offset:${Math.sign(angle)*depth*1.6}%`}>
+        <span>
+          <Image src={src} width={420} format="webp" quality={86} alt="" draggable="false" />
+        </span>
+        <span class="meaning" id={`meaning-${i}`}>
+          <small>{en?`Card ${i+1} of ${cards.length}`:`第 ${i+1} 张牌`} · {theme}</small>
+          <strong>{name}</strong>
+          <em>{reading}</em>
+        </span>
+      </button>
+    })}
+  </div>
+</div>
+<script>
+  import { selectFeature } from '../../lib/home-selection';
+  for(const spread of document.querySelectorAll<HTMLElement>('.tarot .spread')){
+    const cards=Array.from(spread.querySelectorAll('button'));
+    const tarot=spread.parentElement!;
+    const deal=tarot.querySelector<HTMLButtonElement>('.deal')!;
+    deal.onclick=e=>{
+      deal.hidden=true;
+      spread.inert=false;
+      if(!e.detail)cards[0].focus({preventScroll:true});
+    };
+    function fold(){
+      show();
+      spread.inert=true;
+      deal.hidden=false;
+      deal.focus({preventScroll:true});
+    }
+    tarot.addEventListener('click',e=>{
+      if(e.target===tarot&&!pinned&&deal.hidden)fold();
+    });
+    let active:HTMLButtonElement|undefined;
+    let pinned:HTMLButtonElement|undefined;
+    function lock(card?:HTMLButtonElement){
+      if(pinned){
+        pinned.setAttribute('aria-pressed','false');
+        pinned.removeAttribute('aria-describedby');
+      }
+      pinned=card;
+      spread.toggleAttribute('data-locked',!!card);
+      if(card){
+        card.setAttribute('aria-pressed','true');
+        card.setAttribute('aria-describedby',card.querySelector('.meaning')!.id);
+      }
+      show(card);
+      selectFeature(spread, { card: card?cards.indexOf(card)+1:0 });
+    }
+    function show(card?:HTMLButtonElement){
+      if((pinned && pinned!==card)||active===card)return;
+      active?.removeAttribute('data-preview');
+      active=card;
+      active?.setAttribute('data-preview','');
+    }
+    for(const card of cards){
+      card.onpointermove=e=>{if(e.pointerType==='mouse')show(card)};
+      card.onclick=e=>{
+        if(pinned===card && e.target instanceof Element && e.target.closest('.meaning'))return;
+        lock(pinned===card?undefined:card);
+      };
+      card.onfocus=()=>{if(card.matches(':focus-visible'))show(card)};
+    }
+    spread.onpointerleave=e=>{if(e.pointerType==='mouse')show()};
+    spread.addEventListener('focusout',e=>{if(!spread.contains(e.relatedTarget as Node))show()});
+    spread.onkeydown=e=>{
+      if(e.key==='Escape'){if(pinned)lock();else fold();return;}
+      const step=({ArrowRight:1,ArrowLeft:-1,ArrowUp:-11,ArrowDown:11} as Record<string,number>)[e.key];
+      if(!step)return;
+      e.preventDefault();
+      if(pinned)lock();
+      cards[(cards.indexOf(e.target as HTMLButtonElement)+step+cards.length)%cards.length].focus();
+    };
+
+  }
+</script>
+<style>
+  .tarot{position:relative;display:grid;place-items:center;min-width:0;container-type:inline-size;overflow:hidden;}
+  .deal{position:absolute;inset:0;margin:auto;width:min(64cqw,15rem);height:min(85cqw,18rem);z-index:1;cursor:pointer;border-radius:1rem;}
+  .deal:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
+  .spread{
+    position:relative;isolation:isolate;width:min(86cqw,20rem);aspect-ratio:1;
+    display:grid;grid-template-columns:repeat(10,7%) 30%;grid-template-rows:1fr 1fr;
+    user-select:none;
+  }
+  button{border:0;background:none;padding:0;cursor:zoom-in;touch-action:manipulation;}
+  /* Keep the hit area still while the artwork moves above neighbouring cards. */
+  button > span:first-of-type{
+    position:absolute;pointer-events:none;width:30%;aspect-ratio:.58;
+    left:calc(var(--col)*7%);top:calc(3% + var(--row)*44% - var(--lift));
+    transform:rotate(var(--angle));
+    border-radius:5%;padding:1%;background:#fff9e8;
+    box-shadow:0 1px 2px #503b2470,0 3px 9px #301d0f42;
+  }
+  img{display:block;width:100%;height:100%;border-radius:3%}
+  .spread[inert] button > span:first-of-type{
+    left:35%;top:24%;z-index:calc(22 - var(--depth));
+    transform:translateX(var(--offset)) rotate(var(--stack-angle)) scale(1.55);
+    opacity:clamp(0,7 - var(--depth),1);
+  }
+  button[data-preview] > span:first-of-type{
+    z-index:25;left:35%;top:24%;transform:scale(1.76);
+    box-shadow:0 6px 22px #23160470;
+  }
+  .meaning{display:none}
+  [data-locked] button[aria-pressed=false]{visibility:hidden}
+  [aria-pressed=true]{cursor:zoom-out}
+  button[aria-pressed=true][data-preview] > span:first-of-type{left:10%;transform:scale(1.55);pointer-events:auto}
+  [aria-pressed=true] .meaning{
+    cursor:text;user-select:text;display:flex;position:absolute;inset:0 0 0 55%;flex-direction:column;justify-content:center;
+    color:var(--fg);text-align:left;gap:.7rem;font:clamp(.82rem,3.4cqw,1rem)/1.65 var(--feature-font);
+  }
+  small{color:var(--accent);font-size:.84em}
+  strong{font:600 1.45em/1.2 var(--font-heading)}
+  em{font-style:normal;text-wrap:pretty}
+  button:focus-visible > span:first-of-type{outline:2px solid var(--accent);outline-offset:2px}
+  @container(max-width:365px){
+    [aria-pressed=true] .meaning{gap:.4rem;line-height:1.45}
+  }
+  @media(prefers-reduced-motion:no-preference){
+    button > span:first-of-type{
+      transition:transform .32s ease,left .32s ease,top .32s ease,opacity .22s ease,box-shadow .24s ease;
+    }
+  }
+</style>

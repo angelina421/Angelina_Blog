@@ -20,7 +20,7 @@ const updatedLabel = updated && new Intl.DateTimeFormat(entry.data.locale === 'e
   <Main pageTitle={entry.data.title} pageDesc={entry.data.description}>
     <a class="back-link" href={getRelativeLocaleUrl(entry.data.locale, section)}>← {sectionLabel}</a>
     <p class="entry-meta">{updated && <span>{entry.data.locale === 'en' ? 'Updated' : '更新于'} <time datetime={updated.toISOString()}>{updatedLabel}</time></span>}<span>{entry.data.locale === 'en' ? 'By' : '作者'} {entry.data.author}</span></p>
-    <article class="app-prose mt-8" data-pagefind-body><Content /></article>
+    <article class:list={["app-prose mt-8", {"note-entry":section==="notes"}]} data-pagefind-body><Content /></article>
   </Main>
   <Footer />
 </PostLayout>

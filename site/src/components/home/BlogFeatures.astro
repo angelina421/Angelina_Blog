@@ -1,0 +1,42 @@
+---
+import SecretCat from './SecretCat.astro';
+import ConnectionGraph from './ConnectionGraph.astro';
+import SystemArchitecture from './SystemArchitecture.astro';
+import TarotDeck from './TarotDeck.astro';
+import RiemannPlot from './RiemannPlot.astro';
+import FeatureCard from './FeatureCard.astro';
+import {knowledgeTopics} from '../../lib/knowledge-topics';
+interface Props { en:boolean }
+const {en}=Astro.props;
+const topics=knowledgeTopics(en);
+---
+<section class="features" aria-label={en?'Interactive notes':'互动笔记'}>
+  <div class="grid">
+    <FeatureCard title={en?'System architecture':'系统架构'}
+      description={en?'What does it take to translate one sentence? Select a layer to trace its role, from energy to applications.':'翻译一句话，背后有哪些环节？点选任意一层，看看它在翻译中起什么作用。'}>
+      <SystemArchitecture {en} />
+    </FeatureCard>
+    <FeatureCard title={en?'Connections':'学科图谱'}
+      description={en?'Drag a node to see which subjects move with it. The number of direct connections appears at the bottom right.':'拖动一个学科节点，看看它会牵动哪些领域。右下角显示与它直接相连的节点数。'}>
+      <ConnectionGraph {en} {topics} />
+    </FeatureCard>
+    <FeatureCard title={en?'Animation':'可视动画'}
+      description={en?'The left point follows the critical line. Drag it to a marked zero and watch the zeta curve reach the origin on the right.':'沿左侧临界线拖动红点。每当它碰到一个零点标记，右侧 ζ 函数的轨迹就经过原点。'}>
+      <RiemannPlot {en} />
+    </FeatureCard>
+    <FeatureCard title={en?'Hobbies':'兴趣爱好'}
+      description={en?'What do the lantern, moon and white horse mean? Spread the deck and choose one of 22 tarot cards to explore its symbols.':'提灯、月亮和白马各有什么寓意？点开牌堆，从 22 张塔罗牌中选一张读读它的故事。'}>
+      <TarotDeck {en} />
+    </FeatureCard>
+  </div>
+  <SecretCat {en} />
+</section>
+<script>
+  import {mountNetwork} from '../../lib/connection-graph';
+  document.querySelectorAll<HTMLElement>('.features .map').forEach(mountNetwork);
+</script>
+<style>
+.features { --feature-font:"Segoe UI",var(--font-cjk); --paper-shadow:color-mix(in srgb,var(--fg) 14%,transparent); margin-bottom:3.5rem; }
+.grid { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:1fr;gap:1.25rem; }
+@media(max-width:740px){.grid{grid-template-columns:minmax(0,1fr)}}
+</style>

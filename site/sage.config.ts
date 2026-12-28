@@ -18,7 +18,13 @@ export default defineSageConfig({
     title: "Angelina Blog",
     intro: "记录学习时的好奇，整理实践中的答案。这里是持续生长的个人知识库。",
   },
-  typography: { serif: "source-serif-4" },
+  typography: {
+    serif: "source-serif-4",
+    fallbacks: {
+      serif: ["Georgia", "Noto Serif SC Variable", "Songti SC", "serif"],
+      mono: ["Consolas", "Noto Sans SC Variable", "PingFang SC", "Microsoft YaHei", "monospace"],
+    },
+  },
   posts: { perPage: 12, perIndex: 8, scheduledPostMargin: 15 * 60 * 1000 },
   features: {
     lightAndDarkMode: true,

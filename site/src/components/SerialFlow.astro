@@ -98,12 +98,12 @@ const trace = (hz: number) => Array.from({length:101}, (_, i) =>
     display:grid; grid-template-columns:1fr 1.06fr; align-items:center;
     gap:clamp(2rem,4vw,4rem); padding:clamp(1.4rem,4vw,4rem);
     background:#102629; color:#f4fafa; border-radius:1rem;
-    font-family:"Segoe UI","Microsoft YaHei",sans-serif;
+    font-family:"Segoe UI",var(--font-cjk);
   }
   .demo { margin-top:3rem; }
   .demo-title { font-size:clamp(1.5rem,2.8vw,2rem); letter-spacing:normal; }
   .pitch,.scope { min-width:0; }
-  h1,h2 { display:flex; align-items:center; gap:.22em; font:650 clamp(2.4rem,4.8vw,4.25rem)/1.1 "Segoe UI",sans-serif; letter-spacing:-.055em; margin:0; }
+  h1,h2 { display:flex; align-items:center; gap:.22em; font:650 clamp(2.4rem,4.8vw,4.25rem)/1.1 "Segoe UI",var(--font-cjk); letter-spacing:-.055em; margin:0; }
   .pitch img { width:.95em; height:.95em; }
   p { margin:1.5rem 0 2rem; color:#d4e5e4; line-height:1.85; font-size:1.06rem; text-wrap:pretty; max-width:26em; }
   .actions,.controls,.readout { display:flex; flex-wrap:wrap; align-items:center; gap:.5rem 1.25rem; }

@@ -38,6 +38,14 @@
   #main-content {
     @apply outline-accent outline-offset-2 focus-visible:outline-2 focus-visible:outline-solid;
   }
+  :where(.masthead, body > footer, button, summary, [role="button"], [role="tablist"], .toc, .pagination, .directory img, .arrow, svg[aria-hidden="true"], .heading-anchor) {
+    -webkit-user-select: none;
+    user-select: none;
+  }
+  :where(input, textarea, [contenteditable="true"], [contenteditable="plaintext-only"], .app-prose pre, .app-prose code) {
+    -webkit-user-select: text;
+    user-select: text;
+  }
   button:not(:disabled),
   [role="button"]:not(:disabled) {
     cursor: pointer;
@@ -91,8 +99,8 @@
   letter-spacing: var(--label-tracking);
 }
 
-:target {
-  scroll-margin-block-start: 1.5rem;
+:target, .app-prose :is(h2,h3,h4,h5,h6)[id] {
+  scroll-margin-block-start: 6.75rem;
 }
 
 @media (prefers-reduced-motion: no-preference) {

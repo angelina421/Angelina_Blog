@@ -47,93 +47,54 @@ const label = Astro.currentLocale === "en" ? "On this page" : "本页目录";
 
 <style>
   .toc {
-    font-family: var(--font-ui);
+    font: 400 .91rem/1.55 var(--font-cjk);
+    color:var(--fg);
+    background:color-mix(in srgb,var(--bg-raised) 47%,var(--bg));
+    border:1px solid var(--border);
+    border-radius:1.25rem .4rem 1.25rem .4rem;
+    padding:.95rem;
   }
-  .toc ol {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-  }
+  .toc ol { list-style:none; margin:0; padding:0; }
   .toc a {
-    display: block;
-    color: var(--fg-muted);
-    text-decoration: none;
-    line-height: 1.35;
-    transition: color 120ms;
-    text-wrap: pretty;
-    /* Long identifiers (e.g. numpy.lib.stride_tricks.as_strided) have no break points in mono. */
-    overflow-wrap: anywhere;
+    display:block; position:relative;
+    padding:.42rem .6rem .42rem 1.15rem;
+    color:var(--fg); text-decoration:none; overflow-wrap:anywhere;
+    border-radius:.35rem;
   }
-  .toc a:hover {
-    color: var(--fg);
+  .toc li[data-depth="3"] a {
+    padding:.32rem .45rem .32rem 1.95rem;
+    font-size:.855rem;
+    color:var(--fg-muted);
   }
-
-  /* ---- Pinned rail ---- */
+  .toc a::before {
+    content:""; position:absolute; top:1.05rem; left:.35rem;
+    width:.34rem; height:.34rem; background:var(--fg-muted); border-radius:50%;
+  }
+  .toc li[data-depth="3"] a::before {
+    left:.5rem; top:0; height:100%; width:1px; background:var(--border);
+  }
+  .toc li a:hover,.toc li a[aria-current="location"] {
+    color:var(--accent);
+    background:color-mix(in srgb,var(--accent) 9%,transparent);
+  }
+  .toc li a[aria-current="location"] {font-weight:600}
+  .toc li a[aria-current="location"]::before {background:var(--accent)}
   .toc-rail {
-    position: sticky;
-    top: 2rem;
-    max-height: calc(100svh - 4rem);
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    scrollbar-width: none;
-    font-size: 0.875rem;
-    padding-block: 0.25rem 1rem;
-    mask-image: linear-gradient(
-      to bottom,
-      #000 calc(100% - 1.5rem),
-      transparent
-    );
+    position:sticky;top:6.75rem;max-height:calc(100svh - 8rem);
+    overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;
+    padding-top:0;
+    transition:opacity 160ms ease;
+  }
+  .toc-label,.toc-inline summary {
+    font:600 1.05rem/1.5 var(--font-heading); letter-spacing:.025em; text-transform:none;
   }
   .toc-label {
-    color: var(--fg);
-    font-weight: 600;
-    margin-bottom: 0.75rem;
+    position:sticky;top:0;z-index:1; background:inherit;
+    margin:0 0 .6rem; padding:.9rem .25rem .65rem; border-bottom:1px solid var(--border);
   }
-  .toc-rail ol {
-    border-inline-start: 1px solid var(--border);
-  }
-  .toc-rail li a {
-    padding: 0.3rem 0 0.3rem 0.9rem;
-    margin-inline-start: -1px;
-    border-inline-start: 2px solid transparent;
-  }
-  .toc-rail li[data-depth="3"] a {
-    padding-inline-start: 1.75rem;
-    font-size: 0.8125rem;
-  }
-  /* Fades out while a full-width figure passes underneath it. */
-  .toc-rail {
-    transition: opacity 160ms ease;
-  }
-  .toc-rail[data-obscured] {
-    opacity: 0;
-    pointer-events: none;
-  }
-  .toc-rail a[aria-current="location"] {
-    color: var(--accent);
-    border-inline-start-color: var(--accent);
-  }
-
-  /* ---- Inline (narrow screens) ---- */
-  .toc-inline {
-    border-block: 1px solid var(--border);
-    padding-block: 0.6rem;
-    font-size: 0.95rem;
-  }
-  .toc-inline summary {
-    cursor: pointer;
-    color: var(--fg-muted);
-    font-weight: 600;
-  }
-  .toc-inline ol {
-    margin-top: 0.5rem;
-  }
-  .toc-inline li a {
-    padding-block: 0.25rem;
-  }
-  .toc-inline li[data-depth="3"] a {
-    padding-inline-start: 1rem;
-  }
+  .toc-rail[data-obscured] { opacity:0; pointer-events:none; }
+  .toc-inline summary {cursor:pointer}
+  .toc-inline[open] summary {border-bottom:1px solid var(--border);padding-bottom:.6rem;margin-bottom:.5rem}
 </style>
 
 <script>
@@ -152,7 +113,7 @@ const label = Astro.currentLocale === "en" ? "On this page" : "本页目录";
 
     let current: HTMLAnchorElement | undefined;
     const update = () => {
-      const line = window.innerHeight * 0.25;
+      const line = Math.max(116, window.innerHeight * 0.25);
       let active = headings[0];
       for (const h of headings) {
         if (h.getBoundingClientRect().top <= line) active = h;
