@@ -83,6 +83,44 @@ const cards = meanings.map((meaning, index) => {
       active=card;
       active?.setAttribute('data-preview','');
     }
+    function browse(step:number){
+      if(!pinned)return;
+      const next=cards[(cards.indexOf(pinned)+step+cards.length)%cards.length];
+      const focused=spread.contains(document.activeElement);
+      lock(next);
+      if(focused)next.focus({preventScroll:true});
+    }
+
+    // Capture only a horizontal drag so taps and vertical page scrolling stay native.
+    let drag:{id:number;x:number;y:number}|undefined;
+    spread.onpointerdown=e=>{
+      if(!pinned||!e.isPrimary||e.button!==0)return;
+      if(e.pointerType==='mouse' && (e.target as Element).closest('.meaning'))return;
+      drag={id:e.pointerId,x:e.clientX,y:e.clientY};
+    };
+    spread.addEventListener('pointermove',e=>{
+      if(drag?.id!==e.pointerId)return;
+      const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+      if(Math.abs(dx)>9 && Math.abs(dx)>Math.abs(dy)*1.25){
+        spread.setPointerCapture(e.pointerId);
+        spread.style.translate=String(dx*.25)+'px 0';
+      }
+    });
+    function finishDrag(e:PointerEvent){
+      if(drag?.id!==e.pointerId)return;
+      const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+      drag=undefined;
+      spread.style.removeProperty('translate');
+      if(e.type==='pointerup' && Math.abs(dx)>=32 && Math.abs(dx)>Math.abs(dy)*1.25){
+        browse(dx<0?1:-1);
+      }
+    }
+    spread.onpointerup=finishDrag;
+    spread.onpointercancel=finishDrag;
+    spread.onpointerleave=e=>{
+      if(e.pointerType==='mouse')show();
+      if(!spread.hasPointerCapture(e.pointerId))finishDrag(e);
+    };
     for(const card of cards){
       card.onpointermove=e=>{if(e.pointerType==='mouse')show(card)};
       card.onclick=e=>{
@@ -91,14 +129,13 @@ const cards = meanings.map((meaning, index) => {
       };
       card.onfocus=()=>{if(card.matches(':focus-visible'))show(card)};
     }
-    spread.onpointerleave=e=>{if(e.pointerType==='mouse')show()};
     spread.addEventListener('focusout',e=>{if(!spread.contains(e.relatedTarget as Node))show()});
     spread.onkeydown=e=>{
       if(e.key==='Escape'){if(pinned)lock();else fold();return;}
       const step=({ArrowRight:1,ArrowLeft:-1,ArrowUp:-11,ArrowDown:11} as Record<string,number>)[e.key];
       if(!step)return;
       e.preventDefault();
-      if(pinned)lock();
+      if(pinned){browse(step);return;}
       cards[(cards.indexOf(e.target as HTMLButtonElement)+step+cards.length)%cards.length].focus();
     };
 
@@ -132,6 +169,8 @@ const cards = meanings.map((meaning, index) => {
     z-index:25;left:35%;top:24%;transform:scale(1.76);
     box-shadow:0 6px 22px #23160470;
   }
+  .spread[data-locked]{touch-action:pan-y pinch-zoom}
+  .spread[data-locked] button > span:first-of-type{transition:none}
   .meaning{display:none}
   [data-locked] button[aria-pressed=false]{visibility:hidden}
   [aria-pressed=true]{cursor:zoom-out}
@@ -148,6 +187,9 @@ const cards = meanings.map((meaning, index) => {
     [aria-pressed=true] .meaning{gap:.4rem;line-height:1.45}
   }
   @media(prefers-reduced-motion:no-preference){
+    .spread[data-locked]{transition:translate .12s ease-out}
+    [data-locked] button[aria-pressed=true] > span:first-of-type{animation:reveal .18s ease-out}
+    @keyframes reveal{from{opacity:.45}to{opacity:1}}
     button > span:first-of-type{
       transition:transform .32s ease,left .32s ease,top .32s ease,opacity .22s ease,box-shadow .24s ease;
     }

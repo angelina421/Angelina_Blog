@@ -86,25 +86,32 @@ const sections = [
 </script>
 
 <style>
-  :global(main.blog-main:has(.home-wrap)) { padding-top:clamp(1.25rem,3vw,2rem); }
+  :global(main.blog-main:has(.home-wrap)) { padding-top:0; }
   .home-wrap { margin-inline:auto; --font-code:Consolas,monospace; }
   #lab { scroll-margin-top:6rem; }
-  .cover { display:grid; grid-template-columns:1.55fr 1fr; align-items:center; gap:1.2rem; padding-bottom:1.5rem; }
+  .cover { display:grid; grid-template-columns:1.55fr 1fr; align-items:center; gap:1.2rem; padding-block:2rem; min-height:calc(100vh - var(--masthead-height,85px)); min-height:calc(100dvh - var(--masthead-height,85px)); }
   .cover h1 { margin:0; font:600 clamp(2.4rem,4.5vw,3.5rem)/1.1 var(--font-heading); letter-spacing:-.045em; }
   .lede { max-width:25em; margin:1.1rem 0 0; font-size:1.12rem; color:var(--fg-muted); line-height:1.85; text-wrap:pretty; }
   .intro-note { max-width:29em; margin:.7rem 0 0; font-size:.98rem; line-height:1.8; color:var(--fg-muted); text-wrap:pretty; }
   .home-wrap a:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
-  @media(max-width:600px){
-    .cover { grid-template-columns:minmax(0,1fr) 31%; gap:.3rem; padding-block:1rem 2rem; }
-    .cover h1 { font-size:clamp(1.7rem,7vw,2.35rem); }
-    .lede { font-size:.93rem; margin-top:.6rem; line-height:1.65; }
-  }
-  @media(min-width:960px){
-    :global(main.blog-main:has(.home-wrap)) { padding-top:0; }
+  @media(max-width:740px) and (orientation:portrait){
     .cover {
-      min-height:calc(100dvh - var(--masthead-height,85px));
-      padding-block:2rem;
+      grid-template-columns:1fr;
+      align-content:center;
+      gap:clamp(1rem,4svh,3rem);
+      padding-block:1rem;
     }
+    .cover h1 {font-size:clamp(2.1rem,10vw,3.2rem)}
+    .lede {font-size:1.12rem;margin-top:1rem;line-height:1.7}
+    .intro-note {font-size:1rem;line-height:1.7}
+    .cover :global(fourier-studio) {width:min(85%,38svh)}
+    .cover :global(fourier-studio svg) {max-height:none}
+  }
+  @media(max-height:480px) and (orientation:landscape){
+    .cover {padding-block:.5rem;gap:1rem}
+    .cover h1 {font-size:clamp(1.6rem,5vw,2.4rem)}
+    .lede,.intro-note {font-size:.94rem;line-height:1.45;margin-top:.5rem}
+    .cover :global(fourier-studio svg) {max-height:58svh}
   }
   .directory { display:grid; gap:2rem; margin-bottom:2.5rem; }
   .section-row {
